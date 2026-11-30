@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, carton, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js';
+import { demarrer, bandeauStatut, carton, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
 
 const d = await demarrer('');
 if (d) {

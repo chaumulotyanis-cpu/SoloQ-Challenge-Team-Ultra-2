@@ -1,7 +1,7 @@
 // Espace admin : le mot de passe déchiffre un jeton GitHub (stocké chiffré dans admin.json)
 // qui permet de modifier config.json directement dans le dépôt. Sans le mot de passe, aucune
 // modification n'est possible.
-import { enTete, esc, boutonMaj } from './app.js';
+import { enTete, esc, boutonMaj } from './app.js?v=__V__';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();

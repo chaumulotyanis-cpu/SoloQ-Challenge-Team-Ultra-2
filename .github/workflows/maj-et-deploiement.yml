@@ -46,6 +46,9 @@ jobs:
             git pull --rebase && git push
           fi
 
+      - name: Numéro de version des fichiers (évite les mélanges de cache)
+        run: sed -i "s/__V__/${GITHUB_SHA::8}-${GITHUB_RUN_ID}/g" site/*.html site/js/*.js
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

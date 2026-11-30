@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleFr, imgChamp, esc, fmtPct, fmtNb, getMoi, TIERS_FR } from './app.js';
+import { demarrer, bandeauStatut, avatar, rangHtml, roleFr, imgChamp, esc, fmtPct, fmtNb, getMoi, TIERS_FR } from './app.js?v=__V__';
 
 const d = await demarrer('matchup');
 if (d) {

@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, fmtDate } from './app.js';
+import { demarrer, bandeauStatut, fmtDate } from './app.js?v=__V__';
 
 const d = await demarrer('regles');
 if (d) {

@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, carton, getMoi, esc, fmtPct } from './app.js';
+import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
 
 const d = await demarrer('classement');
 if (d) {
