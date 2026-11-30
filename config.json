@@ -45,6 +45,12 @@
       "nom": "KIHO RANK 1",
       "riotId": "KIHO RANK 1 #KIHO",
       "role": "TOP"
+    },
+    {
+      "id": "xanticouts",
+      "nom": "XantiCouts",
+      "riotId": "XantiCouts#2188",
+      "role": "JUNGLE"
     }
   ],
   "sanctions": []
