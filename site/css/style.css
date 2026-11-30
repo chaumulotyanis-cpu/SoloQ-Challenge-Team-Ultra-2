@@ -231,3 +231,6 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 .gros-bouton { font-size: 1rem; padding: 12px 22px; }
 .bouton:disabled { opacity: .5; cursor: wait; }
 .petit { font-size: .8rem; margin-top: 16px; }
+
+.admin-boutons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+[data-maj]:disabled { cursor: progress; }

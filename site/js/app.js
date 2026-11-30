@@ -91,8 +91,67 @@ export function bandeauStatut(d) {
   else texte = `Challenge terminé le ${fmtDate(c.fin)}.`;
   return `${d.demo ? `<div class="bandeau demo">⚠️ Données de démonstration : ajoute la clé API Riot et les vrais joueurs pour afficher le vrai classement.</div>` : ''}
     <div class="bandeau"><span class="pastille ${c.phase}">${PHASES[c.phase]}</span><span>${texte}</span>
-    <span class="muted" style="margin-left:auto">Mis à jour ${depuis(d.majLe)}</span></div>`;
+    <span class="muted" style="margin-left:auto">Mis à jour ${depuis(d.majLe)}</span>${boutonMaj()}</div>`;
 }
+
+// ---------- Bouton « Mettre à jour » (admin uniquement)
+// Le navigateur ne contacte jamais Riot : il dépose un petit fichier dans le dépôt avec le jeton
+// GitHub de l'admin, ce qui déclenche la mise à jour sur GitHub Actions (clé Riot gardée secrète).
+const CLE_ADMIN = 'soloq-ultra2-admin';
+const CLE_DERNIERE_DEMANDE = 'soloq-ultra2-derniere-maj';
+const DELAI_MIN = 2 * 60 * 1000;
+export const sessionAdmin = () => { try { return JSON.parse(sessionStorage.getItem(CLE_ADMIN)); } catch { return null; } };
+export const boutonMaj = () => (sessionAdmin() ? ' <button class="bouton" data-maj>🔄 Mettre à jour les games</button>' : '');
+
+async function demanderMaj({ depot, jeton }) {
+  const url = `https://api.github.com/repos/${depot}/contents/data/maj-demandee.json`;
+  const headers = { Authorization: `Bearer ${jeton}`, Accept: 'application/vnd.github+json' };
+  let sha;
+  const lu = await fetch(`${url}?ref=main&t=${Date.now()}`, { headers });
+  if (lu.ok) sha = (await lu.json()).sha;
+  else if (lu.status !== 404) throw new Error(`GitHub ${lu.status}`);
+  const contenu = btoa(JSON.stringify({ demandeLe: new Date().toISOString() }) + '\n');
+  const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify({ message: 'Admin : demande de mise à jour des stats', content: contenu, sha, branch: 'main' }) });
+  if (!res.ok) throw new Error(res.status === 401 ? 'Jeton GitHub expiré : reconnecte-toi à l\'admin.' : `GitHub ${res.status}`);
+  return (await res.json()).commit.sha;
+}
+
+async function suivreMaj({ depot, jeton }, commit, etat) {
+  const fin = Date.now() + 10 * 60 * 1000;
+  while (Date.now() < fin) {
+    await new Promise((r) => setTimeout(r, 8000));
+    const res = await fetch(`https://api.github.com/repos/${depot}/actions/runs?head_sha=${commit}&per_page=1`, { headers: { Authorization: `Bearer ${jeton}` } });
+    const run = res.ok ? (await res.json()).workflow_runs?.[0] : null;
+    if (!run) { etat('⏳ En attente de GitHub…'); continue; }
+    if (run.status !== 'completed') { etat(run.status === 'in_progress' ? '⏳ Récupération des games…' : '⏳ En file d\'attente…'); continue; }
+    return run.conclusion === 'success';
+  }
+  return false;
+}
+
+document.addEventListener('click', async (e) => {
+  const bouton = e.target.closest('[data-maj]');
+  const session = sessionAdmin();
+  if (!bouton || !session) return;
+  let derniere = 0;
+  try { derniere = Number(localStorage.getItem(CLE_DERNIERE_DEMANDE)) || 0; } catch {}
+  const reste = derniere + DELAI_MIN - Date.now();
+  if (reste > 0) { bouton.textContent = `⏱️ Patiente encore ${Math.ceil(reste / 1000)} s`; return; }
+  const etat = (t) => { bouton.textContent = t; };
+  bouton.disabled = true;
+  try {
+    etat('⏳ Demande envoyée…');
+    const commit = await demanderMaj(session);
+    try { localStorage.setItem(CLE_DERNIERE_DEMANDE, String(Date.now())); } catch {}
+    const ok = await suivreMaj(session, commit, etat);
+    if (!ok) throw new Error('la mise à jour a échoué ou pris trop de temps (voir l\'onglet Actions sur GitHub).');
+    etat('✅ À jour ! Rechargement…');
+    setTimeout(() => location.reload(), 1500);
+  } catch (err) {
+    etat(`❌ ${err.message}`);
+    bouton.disabled = false;
+  }
+});
 
 export async function demarrer(actif) {
   enTete(actif);

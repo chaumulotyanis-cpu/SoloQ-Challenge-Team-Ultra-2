@@ -1,7 +1,7 @@
 // Espace admin : le mot de passe déchiffre un jeton GitHub (stocké chiffré dans admin.json)
 // qui permet de modifier config.json directement dans le dépôt. Sans le mot de passe, aucune
 // modification n'est possible.
-import { enTete, esc } from './app.js';
+import { enTete, esc, boutonMaj } from './app.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -127,7 +127,7 @@ async function panneau(info = '') {
   const nomDe = (id) => cfg.joueurs.find((j) => j.id === id)?.nom ?? id;
 
   function rendre() {
-    main.innerHTML = `<div class="admin-tete"><h1>🔒 Admin</h1><button class="bouton" id="deco">Se déconnecter</button></div>
+    main.innerHTML = `<div class="admin-tete"><h1>🔒 Admin</h1><div class="admin-boutons">${boutonMaj()}<button class="bouton" id="deco">Se déconnecter</button></div></div>
       <div id="message" ${info ? '' : 'hidden'} class="bandeau">${info}</div>
 
       <h2>Challenge</h2>
