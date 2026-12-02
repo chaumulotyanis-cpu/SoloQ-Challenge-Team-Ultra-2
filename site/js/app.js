@@ -49,6 +49,14 @@ export function roleHtml(role) {
 export const roleFr = (role) => ROLES[(role || '').toUpperCase()]?.fr ?? '—';
 export const barreWr = (wr) => `<div class="barre-wr"><div class="piste"><div class="remplie" style="width:${Math.max(0, Math.min(100, wr))}%"></div></div><span class="val num">${fmtPct(wr)}</span></div>`;
 export const carton = (malus, titre = '') => (malus ? `<span class="carton" title="${esc(titre)}">−${malus}</span>` : '');
+// Lien vers le profil DPM.LOL (nouvel onglet), avec l'icône officielle du site
+export function lienDpm(riotId, grand = false) {
+  const [nom, tag] = String(riotId || '').split('#');
+  if (!nom || !tag) return '';
+  const url = `https://dpm.lol/${encodeURIComponent(nom.trim())}-${encodeURIComponent(tag.trim())}`;
+  return `<a class="lien-dpm${grand ? ' grand' : ''}" href="${url}" target="_blank" rel="noopener noreferrer" title="Voir ${esc(riotId)} sur DPM.LOL" aria-label="Voir ${esc(riotId)} sur DPM.LOL">
+    <img src="https://www.google.com/s2/favicons?domain=dpm.lol&sz=64" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'DPM'}))"></a>`;
+}
 export const lienJoueur = (id) => `joueur.html?id=${encodeURIComponent(id)}`;
 
 // ---------- Profil "connecté" (mémorisé dans le navigateur)

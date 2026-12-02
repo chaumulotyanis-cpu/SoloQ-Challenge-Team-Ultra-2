@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, carton, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, carton, lienDpm, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
 
 const d = await demarrer('');
 if (d) {
@@ -43,7 +43,7 @@ if (d) {
     const estMoi = getMoi() === j.id;
     main.innerHTML = `${bandeauStatut(d)}
       <section class="profil-tete">${avatar(j, 'grand')}
-        <div class="infos"><h1>${esc(j.nom)}</h1><div class="muted">${esc(j.riotId)}${j.niveau ? ` · niveau ${j.niveau}` : ''}</div>
+        <div class="infos"><h1 class="titre-joueur">${esc(j.nom)}${lienDpm(j.riotId, true)}</h1><div class="muted">${esc(j.riotId)}${j.niveau ? ` · niveau ${j.niveau}` : ''}</div>
           <div style="display:flex;gap:20px;align-items:center;margin-top:10px;flex-wrap:wrap">${roleHtml(j.role)}${rangHtml(j.rang)}
           <button class="bouton ${estMoi ? '' : 'bouton-or'}" id="btn-moi">${estMoi ? 'Se déconnecter' : "C'est moi"}</button></div></div>
         <div class="position">${j.position}<small>sur ${d.joueurs.length}</small></div>

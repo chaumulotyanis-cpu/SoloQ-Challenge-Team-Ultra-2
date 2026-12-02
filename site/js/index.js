@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
 
 const d = await demarrer('classement');
 if (d) {
@@ -37,7 +37,7 @@ if (d) {
     const total = actif ? `<td class="num col-opt ${j.eligible ? '' : 'muted'}">${j.games}/${c.gamesMinTotal}</td>` : '';
     return `<tr data-id="${esc(j.id)}" class="${j.id === moi?.id ? 'c-moi' : ''}">
       <td class="pos">${j.position}</td>
-      <td><div class="joueur">${avatar(j)}<div><div class="nom">${esc(j.nom)}</div><div class="rid">${esc(j.riotId)}</div></div></div></td>
+      <td><div class="joueur">${avatar(j)}<div><div class="nom">${esc(j.nom)}</div><div class="rid">${esc(j.riotId)}</div></div>${lienDpm(j.riotId)}</div></td>
       <td class="col-opt">${roleHtml(j.role)}</td>
       <td>${rangHtml(j.rang)}</td>
       <td>${barreWr(j.winrateAjuste)}</td>
@@ -56,5 +56,5 @@ if (d) {
       ? `Winrate calculé uniquement sur les parties Solo/Duo du challenge${c.gamesHorsQuota === 'exclure' ? ', hors parties au-delà du plafond hebdomadaire' : ''}. <span class="carton"></span> = sanction (points retirés au winrate) · 🚩 = games au-delà du plafond.`
       : 'Winrate de la saison Solo/Duo en cours. Le vrai classement démarrera avec le challenge.'}</p>`;
 
-  main.querySelectorAll('tbody tr[data-id]').forEach((tr) => tr.addEventListener('click', () => (location.href = lienJoueur(tr.dataset.id))));
+  main.querySelectorAll('tbody tr[data-id]').forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.href = lienJoueur(tr.dataset.id); }));
 }

@@ -234,3 +234,13 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 
 .admin-boutons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 [data-maj]:disabled { cursor: progress; }
+
+/* ---------- Lien DPM.LOL ---------- */
+.lien-dpm { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 10px; border-radius: 6px; border: 1px solid var(--bord); background: var(--fond-2); flex: none; transition: border-color .15s, transform .15s; vertical-align: middle; }
+.lien-dpm:hover { border-color: var(--or); transform: translateY(-1px); }
+.lien-dpm img { width: 16px; height: 16px; }
+.lien-dpm span { font: 700 .55rem/1 Inter, sans-serif; color: var(--or); letter-spacing: .02em; }
+.lien-dpm.grand { width: 34px; height: 34px; margin-left: 14px; }
+.lien-dpm.grand img { width: 22px; height: 22px; }
+.lien-dpm.grand span { font-size: .7rem; }
+.titre-joueur { display: flex; align-items: center; flex-wrap: wrap; }
