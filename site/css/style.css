@@ -267,16 +267,17 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 .scene-tete { position: relative; text-align: center; margin-bottom: 8px; }
 .scene-tete h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0; background: linear-gradient(180deg, #f8eed5, #c8aa6e 60%, #8a6a32); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .12em; text-transform: uppercase; }
 .scene-tete p { margin: 2px 0 0; color: var(--or); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; }
-.projecteurs span { position: absolute; top: -40px; width: 34%; height: 120%; background: linear-gradient(180deg, #f0e6d21c, transparent 75%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); opacity: 0; animation: projecteur 1s ease-out forwards; pointer-events: none; }
-.projecteurs span:nth-child(1) { left: 0; animation-delay: .9s; }
-.projecteurs span:nth-child(2) { left: 33%; animation-delay: 1.6s; background: linear-gradient(180deg, #f4d27a2e, transparent 80%); }
-.projecteurs span:nth-child(3) { right: 0; animation-delay: .4s; }
+.projecteur { position: absolute; left: 50%; bottom: 0; width: 170%; height: 1400px; transform: translateX(-50%); background: linear-gradient(0deg, transparent 5%, #f0e6d21a 60%, #f0e6d22a); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); opacity: 0; animation: projecteur 1s ease-out forwards; pointer-events: none; z-index: 0; }
+.p3 .projecteur { animation-delay: .5s; }
+.p2 .projecteur { animation-delay: 1s; }
+.p1 .projecteur { animation-delay: 1.6s; width: 190%; background: linear-gradient(0deg, transparent 5%, #f4d27a24 60%, #f4d27a3a); }
+.pied > :not(.projecteur) { position: relative; z-index: 1; }
 @keyframes projecteur { to { opacity: 1; } }
 .paillettes i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: var(--or-clair); opacity: 0; animation: scintille 3.6s var(--d) infinite; pointer-events: none; }
 @keyframes scintille { 50% { opacity: .7; transform: scale(1.6); } }
 
 .estrade { position: relative; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: clamp(6px, 2vw, 18px); max-width: 860px; margin: 0 auto; }
-.pied { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.pied { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .laureat { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; color: inherit; padding: 0 4px; opacity: 0; animation: arrivee .6s cubic-bezier(.2, .9, .3, 1.3) forwards; }
 .laureat:hover { color: inherit; }
 .laureat:hover .anneau { transform: scale(1.05); }
@@ -333,6 +334,10 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
   .choix-grille { grid-template-columns: repeat(2, 1fr); padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .socle, .laureat, .laureat-champs, .projecteurs span { animation: none; transform: none; opacity: 1; }
+  .socle, .laureat, .laureat-champs, .projecteur { animation: none; transform: none; opacity: 1; }
   .couronne, .paillettes i, .choix-compte[open] { animation: none; }
 }
+
+/* Accès admin discret (pied de page) */
+.lien-admin { opacity: .25; font-size: .8rem; margin-left: 6px; filter: grayscale(1); transition: opacity .2s; }
+.lien-admin:hover, .lien-admin:focus-visible { opacity: .8; }

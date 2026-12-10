@@ -90,7 +90,7 @@ export const setMoi = (id) => { try { id ? localStorage.setItem(CLE_MOI, id) : l
 
 // ---------- Mise en page commune
 export function enTete(actif) {
-  const liens = [['index.html', 'Classement', 'classement'], ['podium.html', '🏆 Podium', 'podium'], ['matchup.html', '1V1 · Matchup', 'matchup'], ['regles.html', 'Règles', 'regles'], ['admin.html', '🔒 Admin', 'admin']];
+  const liens = [['index.html', 'Accueil', 'classement'], ['podium.html', '🏆 Podium', 'podium'], ['matchup.html', '1V1 · Matchup', 'matchup'], ['regles.html', 'Règles', 'regles']];
   document.body.insertAdjacentHTML('afterbegin', `
     <header class="entete"><div class="entete-int">
       <a class="logo" href="index.html"><span class="losange"></span>SoloQ Challenge <span>Ultra 2</span></a>
@@ -99,7 +99,7 @@ export function enTete(actif) {
     </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `
     <footer>
-      <p>SoloQ Challenge Team Ultra 2 — site entre amis, mis à jour automatiquement.</p>
+      <p>SoloQ Challenge Team Ultra 2 — site entre amis, mis à jour automatiquement. <a class="lien-admin" href="admin.html" title="Admin" aria-label="Admin">🔒</a></p>
       <p>SoloQ Challenge Team Ultra 2 isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
     </footer>`);
 }
