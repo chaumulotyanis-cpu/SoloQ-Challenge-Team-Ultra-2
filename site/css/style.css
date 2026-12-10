@@ -267,11 +267,14 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 .scene-tete { position: relative; text-align: center; margin-bottom: 8px; }
 .scene-tete h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0; background: linear-gradient(180deg, #f8eed5, #c8aa6e 60%, #8a6a32); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .12em; text-transform: uppercase; }
 .scene-tete p { margin: 2px 0 0; color: var(--or); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; }
-.projecteur { position: absolute; left: 50%; bottom: 0; width: 170%; height: 1400px; transform: translateX(-50%); background: linear-gradient(0deg, transparent 5%, #f0e6d21a 60%, #f0e6d22a); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); opacity: 0; animation: projecteur 1s ease-out forwards; pointer-events: none; z-index: 0; }
-.p3 .projecteur { animation-delay: .5s; }
-.p2 .projecteur { animation-delay: 1s; }
-.p1 .projecteur { animation-delay: 1.6s; width: 190%; background: linear-gradient(0deg, transparent 5%, #f4d27a24 60%, #f4d27a3a); }
-.pied > :not(.projecteur) { position: relative; z-index: 1; }
+.faisceaux { position: absolute; top: 0; bottom: 0; left: 16px; right: 16px; max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: clamp(6px, 2vw, 18px); pointer-events: none; }
+.faisceaux span { position: relative; opacity: 0; animation: projecteur 1s ease-out forwards; }
+.faisceaux span::before { content: ''; position: absolute; inset: 0 -6%; background: linear-gradient(180deg, #f0e6d230, #f0e6d214 55%, #f0e6d208); clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%); }
+.faisceaux span::after { content: ''; position: absolute; left: 50%; top: -18px; width: 46px; height: 30px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(#fff8e6, #f0e6d200 70%); }
+.faisceaux .f1::before { background: linear-gradient(180deg, #f4d27a45, #f4d27a1c 55%, #f4d27a0a); }
+.faisceaux .f3 { animation-delay: .5s; }
+.faisceaux .f2 { animation-delay: 1s; }
+.faisceaux .f1 { animation-delay: 1.6s; }
 @keyframes projecteur { to { opacity: 1; } }
 .paillettes i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: var(--or-clair); opacity: 0; animation: scintille 3.6s var(--d) infinite; pointer-events: none; }
 @keyframes scintille { 50% { opacity: .7; transform: scale(1.6); } }
@@ -334,7 +337,7 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
   .choix-grille { grid-template-columns: repeat(2, 1fr); padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .socle, .laureat, .laureat-champs, .projecteur { animation: none; transform: none; opacity: 1; }
+  .socle, .laureat, .laureat-champs, .faisceaux span { animation: none; transform: none; opacity: 1; }
   .couronne, .paillettes i, .choix-compte[open] { animation: none; }
 }
 

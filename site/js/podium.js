@@ -21,7 +21,7 @@ if (d) {
     <defs><linearGradient id="or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d27a"/><stop offset="1" stop-color="#a8792a"/></linearGradient></defs></svg>`;
 
   const place = (j, rang) => !j ? `<div class="pied p${rang} vide-place"><div class="socle"><span class="chiffre">${rang}</span></div></div>` : `
-    <div class="pied p${rang} ${j.id === moi ? 'est-moi' : ''}"><span class="projecteur" aria-hidden="true"></span>
+    <div class="pied p${rang} ${j.id === moi ? 'est-moi' : ''}">
       <a class="laureat" href="${lienJoueur(j.id)}">
         ${rang === 1 ? couronne : ''}
         <div class="anneau">${avatar(j)}</div>
@@ -47,11 +47,12 @@ if (d) {
     main.innerHTML = `${bandeauStatut(d)}
       <section class="scene" aria-label="Podium">
         <div class="paillettes" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 53) % 100}%;--y:${(i * 37) % 70}%;--d:${(i % 6) * 0.6}s"></i>`).join('')}</div>
+        ${top.length ? '<div class="faisceaux" aria-hidden="true"><span class="f2"></span><span class="f1"></span><span class="f3"></span></div>' : ''}
         <header class="scene-tete"><h1>Podium</h1><p>${sousTitre}</p></header>
         ${top.length ? `<div class="estrade">${place(top[1], 2)}${place(top[0], 1)}${place(top[2], 3)}</div>`
           : '<div class="vide">Pas encore de podium : aucune partie jouée pour le moment.</div>'}
-        <button class="bouton rejouer" type="button">↻ Rejouer l'animation</button>
       </section>
+      <button class="bouton rejouer" type="button">↻ Rejouer l'animation</button>
       ${suite.length ? `<h2>Suite du classement</h2><div class="suite">${lignesSuite}</div>` : ''}`;
     main.querySelector('.rejouer').addEventListener('click', rendre);
   }
