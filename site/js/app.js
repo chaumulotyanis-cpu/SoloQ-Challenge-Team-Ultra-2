@@ -90,7 +90,7 @@ export const setMoi = (id) => { try { id ? localStorage.setItem(CLE_MOI, id) : l
 
 // ---------- Mise en page commune
 export function enTete(actif) {
-  const liens = [['index.html', 'Classement', 'classement'], ['matchup.html', '1V1 · Matchup', 'matchup'], ['regles.html', 'Règles', 'regles'], ['admin.html', '🔒 Admin', 'admin']];
+  const liens = [['index.html', 'Classement', 'classement'], ['podium.html', '🏆 Podium', 'podium'], ['matchup.html', '1V1 · Matchup', 'matchup'], ['regles.html', 'Règles', 'regles'], ['admin.html', '🔒 Admin', 'admin']];
   document.body.insertAdjacentHTML('afterbegin', `
     <header class="entete"><div class="entete-int">
       <a class="logo" href="index.html"><span class="losange"></span>SoloQ Challenge <span>Ultra 2</span></a>
@@ -110,7 +110,7 @@ function zoneProfil(d) {
   const options = d.joueurs.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
     .map((j) => `<option value="${esc(j.id)}" ${j.id === moi ? 'selected' : ''}>${esc(j.nom)}</option>`).join('');
   zone.innerHTML = `<label for="choix-moi" class="muted">Mon profil</label>
-    <select id="choix-moi"><option value="">— Se connecter —</option>${options}</select>`;
+    <select id="choix-moi">${moi ? '' : '<option value="">—</option>'}${options}</select>`;
   zone.querySelector('select').addEventListener('change', (e) => { setMoi(e.target.value); location.reload(); });
 }
 
@@ -185,6 +185,22 @@ document.addEventListener('click', async (e) => {
   }
 });
 
+// Pop-up obligatoire : tant qu'aucun compte n'est choisi, impossible d'utiliser le site
+function choisirCompte(d) {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'choix-compte';
+  dlg.setAttribute('aria-labelledby', 'titre-choix');
+  const joueurs = d.joueurs.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  dlg.innerHTML = `<div class="choix-tete"><span class="losange"></span><h2 id="titre-choix">Qui es-tu ?</h2>
+      <p class="muted">Choisis ton compte pour accéder au classement.</p></div>
+    <div class="choix-grille">${joueurs.map((j) => `<button type="button" class="choix-carte" data-id="${esc(j.id)}">
+      ${avatar(j)}<span class="choix-nom">${esc(j.nom)}</span><span class="choix-rid">${esc(j.riotId)}</span>${rangHtml(j.rang)}</button>`).join('')}</div>`;
+  document.body.appendChild(dlg);
+  dlg.addEventListener('cancel', (e) => e.preventDefault()); // Échap ne ferme pas
+  dlg.querySelectorAll('.choix-carte').forEach((b) => b.addEventListener('click', () => { setMoi(b.dataset.id); location.reload(); }));
+  dlg.showModal();
+}
+
 export async function demarrer(actif) {
   enTete(actif);
   const main = document.querySelector('main');
@@ -198,5 +214,6 @@ export async function demarrer(actif) {
     return null;
   }
   zoneProfil(donnees);
+  if (!donnees.joueurs.some((j) => j.id === getMoi())) choisirCompte(donnees);
   return donnees;
 }

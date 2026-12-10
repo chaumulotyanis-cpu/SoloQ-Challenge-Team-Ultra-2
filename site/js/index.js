@@ -7,8 +7,8 @@ if (d) {
   const moi = d.joueurs.find((j) => j.id === getMoi());
   const main = document.querySelector('main');
 
-  const hero = `<section class="hero"><div class="sous-titre">League of Legends · Solo/Duo</div>
-    <h1>${esc(c.nom)}</h1><p>${actif ? 'Le meilleur winrate sur ' + c.semaines + ' semaines remporte le challenge.' : 'En attendant le début du challenge.'}</p></section>`;
+  const hero = `<section class="hero compact"><h1>${esc(c.nom)}</h1>
+    <p>${actif ? 'Le meilleur winrate sur ' + c.semaines + ' semaines remporte le challenge.' : 'En attendant le début du challenge.'}</p></section>`;
 
   let blocMoi = '';
   if (moi) {
@@ -19,12 +19,6 @@ if (d) {
     blocMoi = `<a class="moi" href="${lienJoueur(moi.id)}">${avatar(moi)}${detail}
       <div style="text-align:right"><div class="muted">Position</div><div class="gros">${moi.position}<sup>${moi.position === 1 ? 'er' : 'e'}</sup></div></div></a>`;
   }
-
-  const top = d.joueurs.filter((j) => j.games > 0).slice(0, 3);
-  const podium = top.length === 3 ? `<section class="podium">${[top[1], top[0], top[2]].map((j) => `
-      <a class="marche p${j.position}" href="${lienJoueur(j.id)}"><div class="place">${j.position}</div>${avatar(j)}
-        <div class="nom">${esc(j.nom)}</div><div class="wr num">${fmtPct(j.winrateAjuste)}</div>
-        <div class="muted num">${j.victoires}V · ${j.defaites}D</div></a>`).join('')}</section>` : '';
 
   const lignes = d.joueurs.map((j) => {
     let statut = '';
@@ -46,8 +40,8 @@ if (d) {
       ${quota}${total}<td class="statut">${statut}</td></tr>`;
   }).join('');
 
-  main.innerHTML = `${hero}${bandeauStatut(d)}${blocMoi}${podium}
-    <h2>Classement</h2>
+  main.innerHTML = `${hero}${bandeauStatut(d)}${blocMoi}
+    <div class="titre-classement"><h2>Classement</h2><a class="bouton" href="podium.html">🏆 Voir le podium</a></div>
     <div class="tableau-wrap"><table>
       <thead><tr><th>#</th><th>Joueur</th><th class="col-opt">Champions</th><th class="col-opt">Rôle</th><th>Rang</th><th>Winrate</th><th>V / D</th>
         ${c.phase === 'en-cours' ? '<th>Semaine</th>' : ''}${actif ? '<th class="col-opt">Total</th>' : ''}<th></th></tr></thead>
