@@ -53,5 +53,12 @@
       "role": "JUNGLE"
     }
   ],
-  "sanctions": []
+  "sanctions": [
+    {
+      "joueur": "banzay",
+      "raison": "relance après le plafond",
+      "malusWinrate": 3,
+      "date": "2026-12-10"
+    }
+  ]
 }
