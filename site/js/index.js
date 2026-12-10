@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { demarrer, PHASES, boutonMaj, depuis, fmtDate, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
 
 const d = await demarrer('classement');
 if (d) {
@@ -7,18 +7,48 @@ if (d) {
   const moi = d.joueurs.find((j) => j.id === getMoi());
   const main = document.querySelector('main');
 
-  const hero = `<section class="hero compact"><h1>${esc(c.nom)}</h1>
-    <p>${actif ? 'Le meilleur winrate sur ' + c.semaines + ' semaines remporte le challenge.' : 'En attendant le début du challenge.'}</p></section>`;
+  const totalGames = d.joueurs.reduce((n, j) => n + (actif ? j.games : 0), 0);
+  const jours = c.debut ? Math.ceil((new Date(c.debut) - Date.now()) / 864e5) : null;
+  const statut = {
+    'pre-saison': 'Dates annoncées après le reset de la saison',
+    'a-venir': `Début ${jours <= 1 ? 'demain' : `dans ${jours} jours`} · ${fmtDate(c.debut)}`,
+    'en-cours': `Semaine ${c.semaine}/${c.semaines} · fin le ${fmtDate(c.fin)}`,
+    termine: `Terminé le ${fmtDate(c.fin)}`,
+  }[c.phase];
+  const puces = [
+    `<span class="pastille ${c.phase}">${PHASES[c.phase]}</span>`,
+    `<span class="puce"><b>◆</b>${statut}</span>`,
+    `<span class="puce"><b>${d.joueurs.length}</b>participants</span>`,
+    actif ? `<span class="puce"><b>${totalGames}</b>games jouées</span>` : `<span class="puce"><b>${c.gamesMaxParSemaine}</b>games max / semaine</span>`,
+  ].join('');
 
-  let blocMoi = '';
+  let carte = '';
   if (moi) {
-    const detail = c.phase === 'en-cours'
-      ? `<div><div class="muted">Cette semaine</div><div class="gros num">${moi.gamesSemaine} / ${c.gamesMaxParSemaine} games</div>
-         <div class="${moi.restantSemaine === 0 ? 'quota plein' : 'muted'}">${moi.restantSemaine === 0 ? '⛔ Plafond atteint : interdiction de relancer sur ce compte cette semaine' : `Il te reste <strong>${moi.restantSemaine}</strong> game(s) cette semaine`}</div></div>`
-      : `<div><div class="muted">Winrate${actif ? '' : ' de la saison'}</div><div class="gros num">${fmtPct(moi.winrateAjuste)}</div></div>`;
-    blocMoi = `<a class="moi" href="${lienJoueur(moi.id)}">${avatar(moi)}${detail}
-      <div style="text-align:right"><div class="muted">Position</div><div class="gros">${moi.position}<sup>${moi.position === 1 ? 'er' : 'e'}</sup></div></div></a>`;
+    const suffixe = moi.position === 1 ? 'er' : 'e';
+    const bas = c.phase === 'en-cours'
+      ? `<div class="carte-quota"><div class="carte-quota-txt"><span>Cette semaine</span><strong class="num">${moi.gamesSemaine}/${c.gamesMaxParSemaine}</strong></div>
+          <div class="piste"><div class="remplie ${moi.restantSemaine === 0 ? 'plein' : ''}" style="width:${(moi.gamesSemaine / c.gamesMaxParSemaine) * 100}%"></div></div>
+          <div class="${moi.restantSemaine === 0 ? 'quota plein' : 'muted'}">${moi.restantSemaine === 0 ? '⛔ Plafond atteint : ne relance plus' : `Encore ${moi.restantSemaine} game(s)`}</div></div>`
+      : `<div class="carte-bas">${rangHtml(moi.rang)}<span class="wl num"><span class="v">${moi.victoires}V</span> · <span class="d">${moi.defaites}D</span></span></div>`;
+    carte = `<a class="ma-carte" href="${lienJoueur(moi.id)}">
+        <span class="ma-carte-etiquette">Ma carte</span>
+        <div class="ma-carte-haut"><div class="anneau-or">${avatar(moi)}</div>
+          <div><div class="ma-carte-nom">${esc(moi.nom)}</div><div class="ma-carte-pos"><strong>${moi.position}<sup>${suffixe}</sup></strong> / ${d.joueurs.length}</div></div>
+          <div class="ma-carte-wr num">${fmtPct(moi.winrateAjuste)}<small>winrate</small></div></div>
+        ${bas}</a>`;
   }
+
+  const entete = `${d.demo ? '<div class="bandeau demo">⚠️ Données de démonstration.</div>' : ''}
+    <section class="banniere">
+      <div class="banniere-texte">
+        <div class="sur-titre">League of Legends · Solo/Duo</div>
+        <h1>SoloQ Challenge<br><span>Team Ultra 2</span></h1>
+        <p class="accroche">${actif ? `Le meilleur winrate sur ${c.semaines} semaines remporte le challenge.` : 'En attendant le début du challenge, place au classement de la saison.'}</p>
+        <div class="banniere-puces">${puces}</div>
+        <div class="banniere-maj">Mis à jour ${depuis(d.majLe)}${boutonMaj()}</div>
+      </div>
+      ${carte}
+    </section>`;
 
   const lignes = d.joueurs.map((j) => {
     let statut = '';
@@ -40,7 +70,7 @@ if (d) {
       ${quota}${total}<td class="statut">${statut}</td></tr>`;
   }).join('');
 
-  main.innerHTML = `${hero}${bandeauStatut(d)}${blocMoi}
+  main.innerHTML = `${entete}
     <div class="titre-classement"><h2>Classement</h2><a class="bouton" href="podium.html">🏆 Voir le podium</a></div>
     <div class="tableau-wrap"><table>
       <thead><tr><th>#</th><th>Joueur</th><th class="col-opt">Champions</th><th class="col-opt">Rôle</th><th>Rang</th><th>Winrate</th><th>V / D</th>

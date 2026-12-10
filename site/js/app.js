@@ -10,7 +10,7 @@ const ROLES = {
   BOTTOM: { fr: 'ADC', icone: 'bottom' }, ADC: { fr: 'ADC', icone: 'bottom' },
   UTILITY: { fr: 'Support', icone: 'utility' }, SUPPORT: { fr: 'Support', icone: 'utility' },
 };
-const PHASES = { 'pre-saison': 'Pré-saison', 'a-venir': 'Bientôt', 'en-cours': 'En cours', termine: 'Terminé' };
+export const PHASES = { 'pre-saison': 'Pré-saison', 'a-venir': 'Bientôt', 'en-cours': 'En cours', termine: 'Terminé' };
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const fmtPct = (x) => `${Number(x).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;

@@ -54,7 +54,10 @@ if (d) {
       </section>
       <button class="bouton rejouer" type="button">↻ Rejouer l'animation</button>
       ${suite.length ? `<h2>Suite du classement</h2><div class="suite">${lignesSuite}</div>` : ''}`;
-    main.querySelector('.rejouer').addEventListener('click', rendre);
+    main.querySelector('.rejouer').addEventListener('click', () => {
+      rendre();
+      main.querySelector('.scene').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
   rendre();
 }
