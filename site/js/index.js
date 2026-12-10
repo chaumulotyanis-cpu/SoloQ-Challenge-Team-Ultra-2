@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
 
 const d = await demarrer('classement');
 if (d) {
@@ -38,6 +38,7 @@ if (d) {
     return `<tr data-id="${esc(j.id)}" class="${j.id === moi?.id ? 'c-moi' : ''}">
       <td class="pos">${j.position}</td>
       <td><div class="joueur">${avatar(j)}<div><div class="nom">${esc(j.nom)}</div><div class="rid">${esc(j.riotId)}</div></div>${lienDpm(j.riotId)}</div></td>
+      <td class="col-opt">${topChampions(j.champions)}</td>
       <td class="col-opt">${roleHtml(j.role)}</td>
       <td>${rangHtml(j.rang)}</td>
       <td>${barreWr(j.winrateAjuste)}</td>
@@ -48,7 +49,7 @@ if (d) {
   main.innerHTML = `${hero}${bandeauStatut(d)}${blocMoi}${podium}
     <h2>Classement</h2>
     <div class="tableau-wrap"><table>
-      <thead><tr><th>#</th><th>Joueur</th><th class="col-opt">Rôle</th><th>Rang</th><th>Winrate</th><th>V / D</th>
+      <thead><tr><th>#</th><th>Joueur</th><th class="col-opt">Champions</th><th class="col-opt">Rôle</th><th>Rang</th><th>Winrate</th><th>V / D</th>
         ${c.phase === 'en-cours' ? '<th>Semaine</th>' : ''}${actif ? '<th class="col-opt">Total</th>' : ''}<th></th></tr></thead>
       <tbody>${lignes || '<tr><td colspan="9" class="vide">Aucun joueur inscrit pour le moment.</td></tr>'}</tbody>
     </table></div>

@@ -57,6 +57,30 @@ export function lienDpm(riotId, grand = false) {
   return `<a class="lien-dpm${grand ? ' grand' : ''}" href="${url}" target="_blank" rel="noopener noreferrer" title="Voir ${esc(riotId)} sur DPM.LOL" aria-label="Voir ${esc(riotId)} sur DPM.LOL">
     <img src="https://www.google.com/s2/favicons?domain=dpm.lol&sz=64" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'DPM'}))"></a>`;
 }
+// Les 3 champions les plus joués, winrate visible au survol
+export function topChampions(champions, n = 3) {
+  if (!champions?.length) return '<span class="muted">—</span>';
+  return `<div class="top-champs">${champions.slice(0, n).map((c) => `<span class="mini-champ" tabindex="0" data-info="${fmtPct(c.winrate)}" data-bon="${c.winrate >= 50}" aria-label="${esc(c.nom)} : ${fmtPct(c.winrate)} de winrate"><img src="${urlChamp(c.nom)}" alt="" loading="lazy" ${cacherSiErreur}></span>`).join('')}</div>`;
+}
+let bulle;
+function montrerBulle(e) {
+  const cible = e.target.closest?.('[data-info]');
+  if (!cible) return;
+  bulle ||= document.body.appendChild(Object.assign(document.createElement('div'), { className: 'bulle', role: 'tooltip' }));
+  bulle.textContent = cible.dataset.info;
+  bulle.dataset.bon = cible.dataset.bon;
+  const r = cible.getBoundingClientRect();
+  bulle.style.left = `${r.left + r.width / 2}px`;
+  bulle.style.top = `${r.top - 8}px`;
+  bulle.hidden = false;
+}
+const cacherBulle = (e) => { if (bulle && e.target.closest?.('[data-info]')) bulle.hidden = true; };
+document.addEventListener('mouseover', montrerBulle);
+document.addEventListener('focusin', montrerBulle);
+document.addEventListener('mouseout', cacherBulle);
+document.addEventListener('focusout', cacherBulle);
+document.addEventListener('scroll', () => bulle && (bulle.hidden = true), true);
+
 export const lienJoueur = (id) => `joueur.html?id=${encodeURIComponent(id)}`;
 
 // ---------- Profil "connecté" (mémorisé dans le navigateur)

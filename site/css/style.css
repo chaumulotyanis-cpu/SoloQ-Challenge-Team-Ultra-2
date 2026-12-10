@@ -244,3 +244,12 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 .lien-dpm.grand img { width: 22px; height: 22px; }
 .lien-dpm.grand span { font-size: .7rem; }
 .titre-joueur { display: flex; align-items: center; flex-wrap: wrap; }
+
+/* ---------- Champions du classement ---------- */
+.top-champs { display: flex; gap: 6px; }
+.mini-champ { display: block; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; border: 1px solid var(--or-fonce); background: var(--fond-2); cursor: help; transition: transform .12s, border-color .12s; }
+.mini-champ img { width: 100%; height: 100%; transform: scale(1.12); }
+.mini-champ:hover, .mini-champ:focus-visible { transform: scale(1.15); border-color: var(--or); outline: none; }
+.bulle { position: fixed; z-index: 50; transform: translate(-50%, -100%); padding: 4px 9px; border-radius: var(--rayon); background: var(--fond); border: 1px solid var(--or-fonce); font-weight: 700; font-size: .82rem; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px #000a; }
+.bulle[data-bon="true"] { color: var(--victoire); }
+.bulle[data-bon="false"] { color: var(--defaite); }
