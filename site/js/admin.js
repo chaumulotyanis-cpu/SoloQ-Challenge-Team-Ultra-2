@@ -126,6 +126,10 @@ async function panneau(info = '') {
   const optionsJoueurs = () => cfg.joueurs.map((j) => `<option value="${esc(j.id)}">${esc(j.nom)}</option>`).join('');
   const nomDe = (id) => cfg.joueurs.find((j) => j.id === id)?.nom ?? id;
 
+  const lignesSemaines = () => Array.from({ length: cfg.semaines }, (_, i) => i + 1).map((n) => { const l = cfg.limitesParSemaine?.[n] || {}; return `<tr><td>Semaine ${n}</td>
+          <td><input type="number" min="1" data-sem="${n}" data-lim="max" aria-label="Maximum semaine ${n}" value="${l.max ?? ''}" placeholder="${cfg.gamesMaxParSemaine}"></td>
+          <td><input type="number" min="0" data-sem="${n}" data-lim="min" aria-label="Minimum semaine ${n}" value="${l.min ?? ''}" placeholder="${cfg.gamesMinParSemaine ?? 0}"></td></tr>`; }).join('');
+
   function rendre() {
     main.innerHTML = `<div class="admin-tete"><h1>🔒 Admin</h1><div class="admin-boutons">${boutonMaj()}<button class="bouton" id="deco">Se déconnecter</button></div></div>
       <div id="message" ${info ? '' : 'hidden'} class="bandeau">${info}</div>
@@ -134,12 +138,16 @@ async function panneau(info = '') {
       <div class="carte admin-grille">
         <label>Date de début<input type="datetime-local" id="debut" value="${versLocal(cfg.debut)}"></label>
         <label>Durée (semaines)<input type="number" id="semaines" min="1" value="${cfg.semaines}"></label>
-        <label>Games max / semaine<input type="number" id="max" min="1" value="${cfg.gamesMaxParSemaine}"></label>
+        <label>Games max / semaine (par défaut)<input type="number" id="max" min="1" value="${cfg.gamesMaxParSemaine}"></label>
         <label>Games minimum au total<input type="number" id="min" min="0" value="${cfg.gamesMinTotal}"></label>
-        <label>Games min / semaine<input type="number" id="min-sem" min="0" value="${cfg.gamesMinParSemaine ?? 0}"></label>
+        <label>Games min / semaine (par défaut)<input type="number" id="min-sem" min="0" value="${cfg.gamesMinParSemaine ?? 0}"></label>
         <label>Games pour être classé<input type="number" id="min-class" min="0" value="${cfg.gamesMinClassement ?? 0}"></label>
-        <label>Games au-delà du plafond<select id="hq"><option value="exclure" ${cfg.gamesHorsQuota === 'exclure' ? 'selected' : ''}>Exclues du winrate</option><option value="compter" ${cfg.gamesHorsQuota !== 'exclure' ? 'selected' : ''}>Comptées</option></select></label>
+        <label>Games au-delà du plafond<select id="hq"><option value="exclure" ${cfg.gamesHorsQuota === 'exclure' ? 'selected' : ''}>Exclues du score</option><option value="compter" ${cfg.gamesHorsQuota !== 'exclure' ? 'selected' : ''}>Comptées</option></select></label>
       </div>
+
+      <h2>Limites semaine par semaine</h2>
+      <p class="muted">Laisse vide pour garder la valeur par défaut. Modifiable à tout moment, même pendant le challenge.</p>
+      <div class="tableau-wrap"><table class="admin-table"><thead><tr><th>Semaine</th><th>Games max</th><th>Games min</th></tr></thead><tbody id="lignes-semaines">${lignesSemaines()}</tbody></table></div>
 
       <h2>Joueurs</h2>
       <div class="tableau-wrap"><table class="admin-table"><thead><tr><th>Nom affiché</th><th>Riot ID</th><th>Rôle</th><th></th></tr></thead><tbody>
@@ -174,6 +182,9 @@ async function panneau(info = '') {
       cfg.gamesMaxParSemaine = Number(q('#max').value);
       cfg.gamesMinTotal = Number(q('#min').value);
       cfg.gamesMinParSemaine = Number(q('#min-sem').value);
+      const limites = {};
+      main.querySelectorAll('[data-sem]').forEach((i) => { if (i.value !== '' && Number(i.dataset.sem) <= cfg.semaines) (limites[i.dataset.sem] ||= {})[i.dataset.lim] = Number(i.value); });
+      cfg.limitesParSemaine = limites;
       cfg.gamesMinClassement = Number(q('#min-class').value);
       cfg.gamesHorsQuota = q('#hq').value;
     };
@@ -195,8 +206,13 @@ async function panneau(info = '') {
       if (!raison || !(malus > 0)) return message('Indique une raison et un malus supérieur à 0.', 'erreur');
       lireChallenge(); cfg.sanctions.push({ joueur: q('#ns-joueur').value, raison, malusWinrate: malus, date: q('#ns-date').value }); info = ''; rendre();
     };
+    ['#semaines', '#max', '#min-sem'].forEach((s) => { q(s).onchange = () => { lireChallenge(); q('#lignes-semaines').innerHTML = lignesSemaines(); }; });
     q('#publier').onclick = async () => {
       lireChallenge();
+      for (let n = 1; n <= cfg.semaines; n++) {
+        const l = cfg.limitesParSemaine[n] || {}, max = l.max ?? cfg.gamesMaxParSemaine, min = l.min ?? cfg.gamesMinParSemaine;
+        if (!(max >= 1) || min > max) return message(`Semaine ${n} : le minimum (${min}) doit être inférieur ou égal au maximum (${max}).`, 'erreur');
+      }
       q('#publier').disabled = true;
       message('Enregistrement…');
       try {

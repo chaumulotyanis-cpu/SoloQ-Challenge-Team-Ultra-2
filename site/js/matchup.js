@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleFr, imgChamp, esc, fmtPct, fmtNb, getMoi, TIERS_FR } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, avatar, rangHtml, roleFr, imgChamp, esc, fmtPct, fmtScore, fmtNb, getMoi, TIERS_FR } from './app.js?v=__V__';
 
 const d = await demarrer('matchup');
 if (d) {
@@ -17,6 +17,7 @@ if (d) {
     // [libellé, valeur A, valeur B, affichage, plus grand = mieux ?]
     const lignes = [
       ['Position', a.position, b.position, (v, j) => j.enPlacement ? 'En placement' : `${v}<sup>${v === 1 ? 'er' : 'e'}</sup>`, false],
+      ['Score', a.score, b.score, fmtScore, true],
       ['Winrate', a.winrateAjuste, b.winrateAjuste, fmtPct, true],
       ['Rang', a.scoreRang, b.scoreRang, (v, j) => rangTxt(j.rang), true],
       ['Victoires', a.victoires, b.victoires, String, true],

@@ -27,6 +27,19 @@ export function phaseChallenge(cfg, now) {
   return { debut, fin, phase, semaine };
 }
 
+/**
+ * Score du classement : chacun part avec 5 victoires et 10 défaites fictives.
+ * Plus on joue, moins ce départ pèse : à winrate proche, celui qui a joué plus passe devant.
+ */
+export const DEPART = { victoires: 5, defaites: 10 };
+export const scoreClassement = (v, n) => (n ? ((v + DEPART.victoires) / (n + DEPART.victoires + DEPART.defaites)) * 100 : 0);
+
+/** Plafond et minimum de la semaine n (1, 2…) : valeur propre à la semaine, sinon valeur par défaut. */
+export function limitesSemaine(cfg, n) {
+  const s = cfg.limitesParSemaine?.[n] || {};
+  return { max: s.max ?? cfg.gamesMaxParSemaine, min: s.min ?? cfg.gamesMinParSemaine ?? 0 };
+}
+
 /** Série en cours : +3 = trois victoires d'affilée, -2 = deux défaites d'affilée. */
 export function serieEnCours(games) {
   if (!games.length) return 0;
@@ -45,7 +58,6 @@ export function calculerClassement({ cfg, joueurs, now = Date.now() }) {
   const { debut, fin, phase, semaine } = phaseChallenge(cfg, now);
   const challengeActif = phase === 'en-cours' || phase === 'termine';
   const minClassement = cfg.gamesMinClassement ?? 0;
-  const minSemaine = cfg.gamesMinParSemaine ?? 0;
   const idParPuuid = new Map(joueurs.filter((j) => j.puuid).map((j) => [j.puuid, j.id]));
 
   const resultat = joueurs.map((j) => {
@@ -54,13 +66,13 @@ export function calculerClassement({ cfg, joueurs, now = Date.now() }) {
     const games = challengeActif ? toutes.filter((m) => m.t >= debut && m.t < fin) : toutes.slice(-cfg.preSaisonGames);
 
     // --- Quotas hebdomadaires
-    const semaines = Array.from({ length: cfg.semaines }, (_, i) => ({ n: i + 1, jouees: 0, comptees: 0, victoires: 0, horsQuota: 0 }));
+    const semaines = Array.from({ length: cfg.semaines }, (_, i) => ({ n: i + 1, ...limitesSemaine(cfg, i + 1), jouees: 0, comptees: 0, victoires: 0, horsQuota: 0 }));
     for (const g of games) {
       g.horsQuota = false;
       if (!challengeActif) continue;
       const s = semaines[Math.min(cfg.semaines - 1, Math.floor((g.t - debut) / SEMAINE))];
       s.jouees++;
-      if (s.comptees >= cfg.gamesMaxParSemaine) { g.horsQuota = true; s.horsQuota++; }
+      if (s.comptees >= s.max) { g.horsQuota = true; s.horsQuota++; }
       else { s.comptees++; if (g.win) s.victoires++; }
     }
     const comptees = cfg.gamesHorsQuota === 'exclure' ? games.filter((g) => !g.horsQuota) : games;
@@ -79,15 +91,16 @@ export function calculerClassement({ cfg, joueurs, now = Date.now() }) {
     const sanctions = (cfg.sanctions || []).filter((s) => s.joueur === j.id && !(s.date && Date.parse(s.date) > now));
     const malus = sanctions.reduce((s, x) => s + (Number(x.malusWinrate) || 0), 0);
     const winrateAjuste = arr1(winrate - malus);
+    const score = arr1(scoreClassement(victoires, total) - malus);
 
     // --- Alertes automatiques
     const alertes = [];
-    for (const s of semaines) if (s.horsQuota) alertes.push(`Semaine ${s.n} : ${s.horsQuota} game(s) au-delà du plafond de ${cfg.gamesMaxParSemaine}`);
+    for (const s of semaines) if (s.horsQuota) alertes.push(`Semaine ${s.n} : ${s.horsQuota} game(s) au-delà du plafond de ${s.max}`);
 
     if (challengeActif) {
       for (const s of semaines) {
         const finie = phase === 'termine' || s.n < semaine;
-        if (finie && s.comptees < minSemaine) alertes.push(`Semaine ${s.n} : ${s.comptees} game(s) sur ${minSemaine} minimum`);
+        if (finie && s.comptees < s.min) alertes.push(`Semaine ${s.n} : ${s.comptees} game(s) sur ${s.min} minimum`);
       }
     }
 
@@ -138,12 +151,12 @@ export function calculerClassement({ cfg, joueurs, now = Date.now() }) {
       id: j.id, nom: j.nom, riotId: j.riotId, role: j.role,
       icone: j.icone ?? null, niveau: j.niveau ?? null, rang: j.rang ?? null, scoreRang: scoreRang(j.rang),
       erreur: j.erreur ?? null,
-      victoires, defaites, games: total, winrate, malus, winrateAjuste,
+      victoires, defaites, games: total, winrate, malus, winrateAjuste, score,
       enPlacement: total < Math.max(1, minClassement),
       serie: serieEnCours(comptees),
       semaines,
       gamesSemaine: sCourante ? sCourante.comptees : null,
-      restantSemaine: phase === 'en-cours' ? Math.max(0, cfg.gamesMaxParSemaine - sCourante.comptees) : null,
+      restantSemaine: phase === 'en-cours' ? Math.max(0, sCourante.max - sCourante.comptees) : null,
       eligible: challengeActif ? comptees.length >= cfg.gamesMinTotal : null,
       sanctions, alertes,
       moyennes: {
@@ -169,7 +182,7 @@ export function calculerClassement({ cfg, joueurs, now = Date.now() }) {
     if (a.enPlacement !== b.enPlacement) return a.enPlacement ? 1 : -1;
     if (a.enPlacement && a.games !== b.games) return b.games - a.games;
     if (phase === 'termine' && a.eligible !== b.eligible) return a.eligible ? -1 : 1;
-    return b.winrateAjuste - a.winrateAjuste || b.victoires - a.victoires || b.scoreRang - a.scoreRang;
+    return b.score - a.score || b.victoires - a.victoires || b.scoreRang - a.scoreRang;
   });
   resultat.forEach((r, i) => (r.position = i + 1));
   return { debut, fin, phase, semaine, joueurs: resultat };
@@ -186,14 +199,18 @@ export function construireStats({ cfg, joueurs, now = Date.now(), version, demo 
     r.evolution = memeClassement && !r.enPlacement && hier && !hier.enPlacement ? hier.position - r.position : null;
   }
 
+  const limites = Array.from({ length: cfg.semaines }, (_, i) => limitesSemaine(cfg, i + 1));
+  const actuelles = limites[Math.max(0, semaine - 1)] ?? limitesSemaine(cfg, 1);
+
   return {
     demo,
     majLe: new Date(now).toISOString(),
     ddragon: version,
     challenge: {
       nom: cfg.nom, phase, semaine, debut: debut ? new Date(debut).toISOString() : null, fin: fin ? new Date(fin).toISOString() : null,
-      semaines: cfg.semaines, gamesMaxParSemaine: cfg.gamesMaxParSemaine, gamesMinTotal: cfg.gamesMinTotal,
-      gamesMinClassement: cfg.gamesMinClassement ?? 0, gamesMinParSemaine: cfg.gamesMinParSemaine ?? 0,
+      semaines: cfg.semaines, gamesMaxParSemaine: actuelles.max, gamesMinTotal: cfg.gamesMinTotal,
+      gamesMinClassement: cfg.gamesMinClassement ?? 0, gamesMinParSemaine: actuelles.min,
+      limites, depart: DEPART,
       duoInterditPremieresGames: cfg.duoInterditPremieresGames, gamesHorsQuota: cfg.gamesHorsQuota, preSaisonGames: cfg.preSaisonGames,
     },
     joueurs: resultat,

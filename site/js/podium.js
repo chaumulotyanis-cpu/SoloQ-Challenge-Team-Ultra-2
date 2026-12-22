@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, avatar, rangHtml, roleFr, topChampions, barreWr, lienJoueur, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, avatar, rangHtml, roleFr, topChampions, barreWr, lienJoueur, getMoi, esc, fmtPct, fmtScore } from './app.js?v=__V__';
 
 const d = await demarrer('podium');
 if (d) {
@@ -10,7 +10,7 @@ if (d) {
   const suite = d.joueurs.filter((j) => !top.includes(j));
 
   const sousTitre = {
-    'pre-saison': 'Podium de pré-saison · winrate de la saison en cours',
+    'pre-saison': 'Podium de pré-saison · games de la saison en cours',
     'a-venir': 'Podium de pré-saison · le challenge n\'a pas encore commencé',
     'en-cours': `Podium provisoire · semaine ${c.semaine}/${c.semaines}`,
     termine: 'Podium final du challenge',
@@ -27,8 +27,8 @@ if (d) {
         <div class="anneau">${avatar(j)}</div>
         <div class="laureat-nom">${esc(j.nom)}</div>
         ${rang === 1 && c.phase === 'termine' ? '<div class="titre-vainqueur">Vainqueur</div>' : ''}
-        <div class="laureat-wr num">${fmtPct(j.winrateAjuste)}</div>
-        <div class="laureat-wl num"><span class="v">${j.victoires}V</span> · <span class="d">${j.defaites}D</span></div>
+        <div class="laureat-wr num">${fmtScore(j.score)}<small>score</small></div>
+        <div class="laureat-wl num">${fmtPct(j.winrateAjuste)} · <span class="v">${j.victoires}V</span> <span class="d">${j.defaites}D</span></div>
         <div class="laureat-infos">${rangHtml(j.rang)}<span class="muted">${roleFr(j.role)}</span></div>
       </a>
       <div class="laureat-champs">${topChampions(j.champions)}</div>
@@ -39,7 +39,7 @@ if (d) {
     <a class="suite-ligne ${j.id === moi ? 'est-moi' : ''}" href="${lienJoueur(j.id)}">
       <span class="pos">${j.enPlacement ? '–' : j.position}</span>${avatar(j)}
       <span class="suite-nom"><strong>${esc(j.nom)}</strong><span class="muted">${roleFr(j.role)}</span></span>
-      ${barreWr(j.winrateAjuste)}
+      <span class="score num">${j.enPlacement ? '–' : fmtScore(j.score)}</span>${barreWr(j.winrateAjuste)}
       <span class="wl num cache-mobile"><span class="v">${j.victoires}V</span> · <span class="d">${j.defaites}D</span></span>
     </a>`).join('');
 

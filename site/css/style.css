@@ -319,7 +319,7 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 .rejouer:hover { opacity: 1; }
 
 .suite { display: grid; gap: 6px; }
-.suite-ligne { display: grid; grid-template-columns: 40px 38px minmax(120px, 1fr) minmax(150px, 1.4fr) 110px; align-items: center; gap: 12px; padding: 10px 14px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); color: inherit; transition: border-color .15s, background .15s; }
+.suite-ligne { display: grid; grid-template-columns: 40px 38px minmax(120px, 1fr) 52px minmax(150px, 1.4fr) 110px; align-items: center; gap: 12px; padding: 10px 14px; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); color: inherit; transition: border-color .15s, background .15s; }
 .suite-ligne:hover { color: inherit; border-color: var(--or-fonce); background: var(--carte-2); }
 .suite-ligne.est-moi { box-shadow: inset 3px 0 var(--bleu); background: #0f2a3c; }
 .suite-nom { display: flex; flex-direction: column; min-width: 0; }
@@ -331,7 +331,7 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
 @media (max-width: 720px) {
   .laureat-infos, .laureat-champs { display: none; }
   .laureat-wl { font-size: .72rem; }
-  .suite-ligne { grid-template-columns: 30px 34px 1fr; }
+  .suite-ligne { grid-template-columns: 30px 34px 1fr auto; }
   .suite-ligne .barre-wr { grid-column: 1 / -1; min-width: 0; }
   .suite-ligne .cache-mobile { display: none; }
   .choix-grille { grid-template-columns: repeat(2, 1fr); padding: 14px; }
@@ -428,3 +428,8 @@ tr.en-placement .barre-wr { opacity: .45; }
 .courbe-bulle .actif { color: #f4d27a; }
 .courbe-carte details { margin-top: 12px; font-size: .85rem; } .courbe-carte summary { cursor: pointer; color: var(--or); margin-bottom: 8px; }
 .courbe-table tbody tr { cursor: default; }
+
+/* ---------- Score ---------- */
+.score { font-weight: 700; font-size: 1.05rem; color: var(--or-clair); }
+.ma-carte-wr small.wr { text-transform: none; letter-spacing: 0; margin-top: 2px; }
+.laureat-wr small { display: block; font: 500 .65rem/1.2 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--texte-2); -webkit-text-fill-color: var(--texte-2); }

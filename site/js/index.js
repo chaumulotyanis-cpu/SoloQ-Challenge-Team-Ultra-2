@@ -1,4 +1,4 @@
-import { demarrer, PHASES, boutonMaj, depuis, fmtDate, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, evolutionHtml, serieHtml, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { demarrer, PHASES, boutonMaj, depuis, fmtDate, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, evolutionHtml, serieHtml, carton, getMoi, esc, fmtPct, fmtScore } from './app.js?v=__V__';
 import { courbeCommune } from './courbe.js?v=__V__';
 
 const d = await demarrer('classement');
@@ -35,7 +35,7 @@ if (d) {
         <span class="ma-carte-etiquette">Ma carte</span>
         <div class="ma-carte-haut"><div class="anneau-or">${avatar(moi)}</div>
           <div><div class="ma-carte-nom">${esc(moi.nom)} ${serieHtml(moi)}</div><div class="ma-carte-pos">${moi.enPlacement ? `En placement · ${moi.games}/${c.gamesMinClassement} games` : `<strong>${moi.position}<sup>${suffixe}</sup></strong> / ${d.joueurs.length} ${evolutionHtml(moi)}`}</div></div>
-          <div class="ma-carte-wr num">${fmtPct(moi.winrateAjuste)}<small>winrate</small></div></div>
+          <div class="ma-carte-wr num">${fmtScore(moi.score)}<small>score</small><small class="wr">${fmtPct(moi.winrateAjuste)}</small></div></div>
         ${bas}</a>`;
   }
 
@@ -44,7 +44,7 @@ if (d) {
       <div class="banniere-texte">
         <div class="sur-titre">League of Legends · Solo/Duo</div>
         <h1>SoloQ Challenge<br><span>Team Ultra</span></h1>
-        <p class="accroche">${actif ? `Le meilleur winrate sur ${c.semaines} semaines remporte le challenge.` : 'En attendant le début du challenge, place au classement de la saison.'}</p>
+        <p class="accroche">${actif ? `Le meilleur score sur ${c.semaines} semaines remporte le challenge : gagne souvent, et joue.` : 'En attendant le début du challenge, place au classement de la saison.'}</p>
         <div class="banniere-puces">${puces}</div>
         <div class="banniere-maj">Mis à jour ${depuis(d.majLe)}${boutonMaj()}</div>
       </div>
@@ -65,6 +65,7 @@ if (d) {
       <td><div class="joueur">${avatar(j)}<div><div class="nom">${esc(j.nom)} ${serieHtml(j)}</div><div class="rid">${esc(j.riotId)}</div></div>${lienDpm(j.riotId)}</div></td>
       <td class="col-opt">${topChampions(j.champions)}</td>
       <td class="col-opt">${roleHtml(j.role)}</td>
+      <td class="score num">${j.enPlacement ? '–' : fmtScore(j.score)}</td>
       <td>${rangHtml(j.rang)}</td>
       <td>${barreWr(j.winrateAjuste)}${j.enPlacement ? `<div class="placement">En placement · ${j.games}/${c.gamesMinClassement} games</div>` : ''}</td>
       <td class="wl num"><span class="v">${j.victoires}V</span> · <span class="d">${j.defaites}D</span></td>
@@ -74,12 +75,12 @@ if (d) {
   main.innerHTML = `${entete}
     <div class="titre-classement"><h2>Classement</h2><a class="bouton" href="podium.html">🏆 Voir le podium</a></div>
     <div class="tableau-wrap"><table>
-      <thead><tr><th>#</th><th>Joueur</th><th class="col-opt">Champions</th><th class="col-opt">Rôle</th><th>Rang</th><th>Winrate</th><th>V / D</th>
+      <thead><tr><th>#</th><th>Joueur</th><th class="col-opt">Champions</th><th class="col-opt">Rôle</th><th>Score</th><th>Rang</th><th>Winrate</th><th>V / D</th>
         ${c.phase === 'en-cours' ? '<th>Semaine</th>' : ''}${actif ? '<th class="col-opt">Total</th>' : ''}<th></th></tr></thead>
-      <tbody>${lignes || '<tr><td colspan="9" class="vide">Aucun joueur inscrit pour le moment.</td></tr>'}</tbody>
+      <tbody>${lignes || '<tr><td colspan="10" class="vide">Aucun joueur inscrit pour le moment.</td></tr>'}</tbody>
     </table></div>
-    <p class="muted" style="font-size:.8rem;margin-top:10px">${actif
-      ? `Winrate calculé uniquement sur les parties Solo/Duo du challenge${c.gamesHorsQuota === 'exclure' ? ', hors parties au-delà du plafond hebdomadaire' : ''}. <span class="carton"></span> = sanction (points retirés au winrate) · 🚩 = plafond dépassé ou minimum hebdomadaire non atteint.`
+    <p class="muted" style="font-size:.8rem;margin-top:10px"><strong>Score</strong> = winrate pondéré par le nombre de games : à winrate proche, celui qui a joué plus est devant (<a href="regles.html">détail</a>). ${actif
+      ? `Winrate calculé uniquement sur les parties Solo/Duo du challenge${c.gamesHorsQuota === 'exclure' ? ', hors parties au-delà du plafond hebdomadaire' : ''}. <span class="carton"></span> = sanction (points retirés au score) · 🚩 = plafond dépassé ou minimum hebdomadaire non atteint.`
       : 'Winrate de la saison Solo/Duo en cours. Le vrai classement démarrera avec le challenge.'} ▲▼ = places gagnées ou perdues depuis hier · 🔥 / 🧊 = au moins 3 victoires / défaites d'affilée.</p>
     <section id="courbe"></section>`;
   courbeCommune(document.getElementById('courbe'), d, moi?.id);

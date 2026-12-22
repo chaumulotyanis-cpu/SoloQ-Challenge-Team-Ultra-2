@@ -81,6 +81,7 @@ document.addEventListener('mouseout', cacherBulle);
 document.addEventListener('focusout', cacherBulle);
 document.addEventListener('scroll', () => bulle && (bulle.hidden = true), true);
 
+export const fmtScore = (x) => x.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 // Flèche ▲▼ : places gagnées ou perdues depuis la veille
 export function evolutionHtml(j) {
   if (!j.evolution) return '';
@@ -131,7 +132,7 @@ function zoneProfil(d) {
 export function bandeauStatut(d) {
   const c = d.challenge;
   let texte = '';
-  if (c.phase === 'pre-saison') texte = `Dates du challenge pas encore fixées : classement basé sur le winrate de la saison en cours.`;
+  if (c.phase === 'pre-saison') texte = `Dates du challenge pas encore fixées : classement basé sur les games de la saison en cours.`;
   else if (c.phase === 'a-venir') texte = `Début le <strong>${fmtDate(c.debut, { weekday: 'long', day: 'numeric', month: 'long' })}</strong>.`;
   else if (c.phase === 'en-cours') texte = `Semaine <strong>${c.semaine}/${c.semaines}</strong> · fin le ${fmtDate(c.fin)}`;
   else texte = `Challenge terminé le ${fmtDate(c.fin)}.`;

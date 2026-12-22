@@ -1,6 +1,6 @@
 # SoloQ Challenge Team Ultra
 
-Site du SoloQ Challenge entre amis sur League of Legends : classement au winrate, profils joueurs,
+Site du SoloQ Challenge entre amis sur League of Legends : classement au score (winrate pondéré par le nombre de games), profils joueurs,
 quotas hebdomadaires, comparateur 1V1 et règles. Les stats sont récupérées automatiquement via l'API Riot.
 
 ## Fonctionnement
@@ -39,17 +39,18 @@ Le récap part tout seul environ 1 h après la fin de chaque semaine du challeng
 | Champ | Rôle |
 |---|---|
 | `plateforme` / `routage` | Serveur Riot (`euw1` / `europe` pour EUW). |
-| `debut` | Date de début, ex. `"2027-01-08T00:00:00+01:00"`. `null` = pré-saison (classement au winrate de la saison). |
+| `debut` | Date de début, ex. `"2027-01-08T00:00:00+01:00"`. `null` = pré-saison (classement sur les games de la saison). |
 | `semaines` | Durée du challenge (4). |
 | `gamesMaxParSemaine` | Plafond de games par semaine. Les semaines comptent à partir de `debut`. |
 | `gamesMinParSemaine` | Minimum de games par semaine ; en dessous, un 🚩 est affiché une fois la semaine finie. |
+| `limitesParSemaine` | Limites propres à une semaine, ex. `{ "2": { "max": 20, "min": 10 } }`. Sinon, les valeurs par défaut ci-dessus. |
 | `gamesMinClassement` | Games nécessaires pour être classé (avant : « En placement »). |
 | `gamesMinTotal` | Nombre de games minimum pour pouvoir gagner. |
 | `duoInterditPremieresGames` | Nombre de parties de placement sans duo (5). |
-| `gamesHorsQuota` | `"exclure"` : les games au-delà du plafond ne comptent pas dans le winrate. `"compter"` : elles comptent quand même. |
+| `gamesHorsQuota` | `"exclure"` : les games au-delà du plafond ne comptent pas dans le score. `"compter"` : elles comptent quand même. |
 | `preSaisonGames` | Nombre de parties récentes affichées avant le début du challenge. |
 | `joueurs` | `{ "id", "nom", "riotId": "Pseudo#TAG", "role": "TOP/JUNGLE/MIDDLE/BOTTOM/UTILITY" }` |
-| `sanctions` | `{ "joueur": "id", "raison": "...", "malusWinrate": 3, "date": "2027-01-15" }` : retire des points de winrate. |
+| `sanctions` | `{ "joueur": "id", "raison": "...", "malusWinrate": 3, "date": "2027-01-15" }` : retire des points de score. |
 
 ## En local
 

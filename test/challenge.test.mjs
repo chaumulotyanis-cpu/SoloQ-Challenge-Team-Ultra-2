@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { construireStats, SEMAINE } from '../scripts/stats.mjs';
+import { construireStats, scoreClassement, SEMAINE } from '../scripts/stats.mjs';
 import { semaineARecapituler, recapSemaine } from '../scripts/discord.mjs';
 
 const J = 864e5, H = 36e5;
@@ -62,9 +62,24 @@ test('récap : une seule fois par semaine, jamais pour une vieille semaine', () 
 test('récap : ignore les parties de la semaine suivante, signale dépassements et vainqueur', () => {
   const a = joueur('a', [...suite(debut, 'V'.repeat(17)), ...suite(debut + SEMAINE + H, 'DDDD')]);
   const r = recapSemaine({ cfg, joueurs: [a, joueur('b', suite(debut, 'VD'))], semaine: 1 });
-  assert.match(r.embeds[0].description, /\*\*a\*\* · 100,0 % \(17V 0D\)/);
+  assert.match(r.embeds[0].description, /\*\*a\*\* · score 68,8 · 100,0 % \(17V 0D\)/);
   assert.match(r.embeds[0].description, /b\*\* · en placement/);
   assert.match(JSON.stringify(r.embeds[0].fields), /\+2/);
   const complet = joueur('c', [0, 1, 2, 3].flatMap((i) => suite(debut + i * SEMAINE, 'VVVVVVDDDD')));
   assert.match(recapSemaine({ cfg, joueurs: [a, complet], semaine: 4 }).embeds[0].fields[0].value, /\*\*c\*\*/);
+});
+
+test('score : le nombre de games compte', () => {
+  assert.ok(scoreClassement(0.65 * 25, 25) > scoreClassement(6, 8)); // 65 % sur 25 games devant 75 % sur 8
+  assert.ok(scoreClassement(24, 40) > scoreClassement(12, 20)); // à winrate égal, plus de games = devant
+  const s = construireStats({ cfg, now: debut + 6 * J, joueurs: [joueur('peu', suite(debut, 'VVVVVVDD')), joueur('bcp', suite(debut, 'V'.repeat(16) + 'D'.repeat(9)))] });
+  assert.deepEqual(s.joueurs.map((j) => j.id), ['bcp', 'peu']);
+});
+
+test('limites propres à une semaine', () => {
+  const c = { ...cfg, limitesParSemaine: { 2: { max: 20, min: 12 } } };
+  const s = construireStats({ cfg: c, now: debut + 2 * SEMAINE + J, joueurs: [joueur('a', [...suite(debut, 'V'.repeat(17)), ...suite(debut + SEMAINE, 'V'.repeat(18))]), joueur('b', suite(debut + SEMAINE, 'V'.repeat(9)))] });
+  assert.deepEqual(par(s, 'a').semaines.map((x) => [x.max, x.horsQuota]), [[15, 2], [20, 0], [15, 0], [15, 0]]);
+  assert.ok(par(s, 'b').alertes.includes('Semaine 2 : 9 game(s) sur 12 minimum'));
+  assert.equal(s.challenge.gamesMaxParSemaine, 15);
 });

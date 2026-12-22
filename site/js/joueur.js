@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, carton, lienDpm, evolutionHtml, serieHtml, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, carton, lienDpm, evolutionHtml, serieHtml, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtScore, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
 
 const d = await demarrer('');
 if (d) {
@@ -17,12 +17,12 @@ if (d) {
     const tuile = (lib, val, sous = '') => `<div class="tuile"><div class="lib">${lib}</div><div class="val num">${val}</div>${sous ? `<div class="sous">${sous}</div>` : ''}</div>`;
 
     const semaines = actif ? `<h2>Quota de games par semaine</h2><div class="semaines">${j.semaines.map((s) => {
-      const plein = s.comptees >= c.gamesMaxParSemaine;
+      const plein = s.comptees >= s.max;
       return `<div class="carte semaine ${s.n === c.semaine && c.phase === 'en-cours' ? 'courante' : ''}">
         <h3>Semaine ${s.n}${s.n === c.semaine && c.phase === 'en-cours' ? ' <span class="tag">en cours</span>' : ''}</h3>
-        <div class="piste"><div class="remplie ${plein ? 'plein' : ''}" style="width:${(s.comptees / c.gamesMaxParSemaine) * 100}%"></div></div>
-        <div class="num">${s.comptees} / ${c.gamesMaxParSemaine} games · ${s.victoires}V ${s.comptees - s.victoires}D</div>
-        ${c.gamesMinParSemaine && s.comptees < c.gamesMinParSemaine && (s.n < c.semaine || c.phase === 'termine') ? `<div class="quota plein">Minimum de ${c.gamesMinParSemaine} non atteint</div>` : ''}
+        <div class="piste"><div class="remplie ${plein ? 'plein' : ''}" style="width:${(s.comptees / s.max) * 100}%"></div></div>
+        <div class="num">${s.comptees} / ${s.max} games · ${s.victoires}V ${s.comptees - s.victoires}D</div>
+        ${s.comptees < s.min && (s.n < c.semaine || c.phase === 'termine') ? `<div class="quota plein">Minimum de ${s.min} non atteint</div>` : ''}
         ${s.horsQuota ? `<div class="quota plein">+${s.horsQuota} hors quota</div>` : ''}</div>`;
     }).join('')}</div>` : '';
 
@@ -51,6 +51,7 @@ if (d) {
       </section>
       ${j.erreur ? `<div class="bandeau erreur">Dernière mise à jour en échec : ${esc(j.erreur)}</div>` : ''}
       <div class="grille tuiles">
+        ${tuile('Score', j.enPlacement ? '–' : fmtScore(j.score), 'winrate + nombre de games')}
         ${tuile('Winrate', fmtPct(j.winrateAjuste), j.malus ? `${fmtPct(j.winrate)} ${carton(j.malus)}` : actif ? 'challenge' : 'saison en cours')}
         ${tuile('Victoires / Défaites', `<span style="color:var(--victoire)">${j.victoires}</span> / <span style="color:var(--defaite)">${j.defaites}</span>`, `${j.games} games`)}
         ${c.phase === 'en-cours' ? tuile('Restant cette semaine', j.restantSemaine, j.restantSemaine === 0 ? '⛔ ne plus relancer' : `sur ${c.gamesMaxParSemaine}`) : ''}
