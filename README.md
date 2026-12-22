@@ -1,4 +1,4 @@
-# SoloQ Challenge Team Ultra 2
+# SoloQ Challenge Team Ultra
 
 Site du SoloQ Challenge entre amis sur League of Legends : classement au winrate, profils joueurs,
 quotas hebdomadaires, comparateur 1V1 et règles. Les stats sont récupérées automatiquement via l'API Riot.

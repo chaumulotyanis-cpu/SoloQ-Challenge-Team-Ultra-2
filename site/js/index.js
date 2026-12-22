@@ -43,7 +43,7 @@ if (d) {
     <section class="banniere">
       <div class="banniere-texte">
         <div class="sur-titre">League of Legends · Solo/Duo</div>
-        <h1>SoloQ Challenge<br><span>Team Ultra 2</span></h1>
+        <h1>SoloQ Challenge<br><span>Team Ultra</span></h1>
         <p class="accroche">${actif ? `Le meilleur winrate sur ${c.semaines} semaines remporte le challenge.` : 'En attendant le début du challenge, place au classement de la saison.'}</p>
         <div class="banniere-puces">${puces}</div>
         <div class="banniere-maj">Mis à jour ${depuis(d.majLe)}${boutonMaj()}</div>

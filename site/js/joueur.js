@@ -12,7 +12,7 @@ if (d) {
   if (!j) {
     main.innerHTML = `<div class="vide"><h2>Choisis un joueur</h2><p>${d.joueurs.map((x) => `<a href="?id=${encodeURIComponent(x.id)}">${esc(x.nom)}</a>`).join(' · ')}</p></div>`;
   } else {
-    document.title = `${j.nom} · SoloQ Challenge Team Ultra 2`;
+    document.title = `${j.nom} · SoloQ Challenge Team Ultra`;
     const m = j.moyennes;
     const tuile = (lib, val, sous = '') => `<div class="tuile"><div class="lib">${lib}</div><div class="val num">${val}</div>${sous ? `<div class="sous">${sous}</div>` : ''}</div>`;
 
