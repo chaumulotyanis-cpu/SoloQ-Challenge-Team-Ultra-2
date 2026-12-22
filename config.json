@@ -55,5 +55,6 @@
       "role": "JUNGLE"
     }
   ],
-  "sanctions": []
+  "sanctions": [],
+  "limitesParSemaine": {}
 }
