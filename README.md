@@ -25,7 +25,7 @@ La clé API n'est jamais dans le site : elle reste dans les secrets GitHub et n'
 ## Mises à jour toutes les 30 min pendant le challenge
 
 GitHub saute beaucoup de tâches planifiées. De la veille du début à la fin du challenge, `minuterie.yml` relance donc
-la mise à jour toutes les 30 min. Réglage à faire une fois : **Settings → Environments → New environment** nommé
+la mise à jour toutes les 30 min. Réglage à faire une fois : **Settings → Environments**, ouvrir l'environnement
 `minuterie`, cocher **Wait timer**, mettre `30` et enregistrer. Sans lui, seules les tâches planifiées tournent.
 
 ## Récap Discord
