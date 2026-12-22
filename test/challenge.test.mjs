@@ -83,3 +83,9 @@ test('limites propres à une semaine', () => {
   assert.ok(par(s, 'b').alertes.includes('Semaine 2 : 9 game(s) sur 12 minimum'));
   assert.equal(s.challenge.gamesMaxParSemaine, 15);
 });
+
+test('games au-delà du plafond exclues du score', () => {
+  const s = construireStats({ cfg: { ...cfg, gamesHorsQuota: 'exclure' }, now: debut + 2 * J, joueurs: [joueur('a', suite(debut, 'V'.repeat(9) + 'D'.repeat(6) + 'V'.repeat(5)))] });
+  assert.deepEqual([par(s, 'a').victoires, par(s, 'a').defaites, par(s, 'a').score], [9, 6, 46.7]);
+  assert.match(par(s, 'a').alertes[0], /5 game\(s\) au-delà du plafond de 15/);
+});

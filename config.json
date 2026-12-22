@@ -9,7 +9,7 @@
   "gamesMinTotal": 40,
   "gamesMinClassement": 5,
   "duoInterditPremieresGames": 5,
-  "gamesHorsQuota": "compter",
+  "gamesHorsQuota": "exclure",
   "preSaisonGames": 20,
   "joueurs": [
     {
