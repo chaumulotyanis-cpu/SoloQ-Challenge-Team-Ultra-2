@@ -1,4 +1,4 @@
-import { demarrer, bandeauStatut, carton, lienDpm, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
+import { demarrer, bandeauStatut, carton, lienDpm, evolutionHtml, serieHtml, avatar, rangHtml, roleHtml, imgChamp, esc, fmtPct, fmtNb, fmtDate, depuis, getMoi, setMoi } from './app.js?v=__V__';
 
 const d = await demarrer('');
 if (d) {
@@ -22,6 +22,7 @@ if (d) {
         <h3>Semaine ${s.n}${s.n === c.semaine && c.phase === 'en-cours' ? ' <span class="tag">en cours</span>' : ''}</h3>
         <div class="piste"><div class="remplie ${plein ? 'plein' : ''}" style="width:${(s.comptees / c.gamesMaxParSemaine) * 100}%"></div></div>
         <div class="num">${s.comptees} / ${c.gamesMaxParSemaine} games · ${s.victoires}V ${s.comptees - s.victoires}D</div>
+        ${c.gamesMinParSemaine && s.comptees < c.gamesMinParSemaine && (s.n < c.semaine || c.phase === 'termine') ? `<div class="quota plein">Minimum de ${c.gamesMinParSemaine} non atteint</div>` : ''}
         ${s.horsQuota ? `<div class="quota plein">+${s.horsQuota} hors quota</div>` : ''}</div>`;
     }).join('')}</div>` : '';
 
@@ -43,10 +44,10 @@ if (d) {
     const estMoi = getMoi() === j.id;
     main.innerHTML = `${bandeauStatut(d)}
       <section class="profil-tete">${avatar(j, 'grand')}
-        <div class="infos"><h1 class="titre-joueur">${esc(j.nom)}${lienDpm(j.riotId, true)}</h1><div class="muted">${esc(j.riotId)}${j.niveau ? ` · niveau ${j.niveau}` : ''}</div>
+        <div class="infos"><h1 class="titre-joueur">${esc(j.nom)}${lienDpm(j.riotId, true)} ${serieHtml(j)}</h1><div class="muted">${esc(j.riotId)}${j.niveau ? ` · niveau ${j.niveau}` : ''}</div>
           <div style="display:flex;gap:20px;align-items:center;margin-top:10px;flex-wrap:wrap">${roleHtml(j.role)}${rangHtml(j.rang)}
           <button class="bouton ${estMoi ? '' : 'bouton-or'}" id="btn-moi">${estMoi ? 'Se déconnecter' : "C'est moi"}</button></div></div>
-        <div class="position">${j.position}<small>sur ${d.joueurs.length}</small></div>
+        <div class="position">${j.enPlacement ? '–<small>en placement</small>' : `${j.position}<small>sur ${d.joueurs.length}</small>${evolutionHtml(j)}`}</div>
       </section>
       ${j.erreur ? `<div class="bandeau erreur">Dernière mise à jour en échec : ${esc(j.erreur)}</div>` : ''}
       <div class="grille tuiles">

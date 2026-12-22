@@ -136,6 +136,8 @@ async function panneau(info = '') {
         <label>Durée (semaines)<input type="number" id="semaines" min="1" value="${cfg.semaines}"></label>
         <label>Games max / semaine<input type="number" id="max" min="1" value="${cfg.gamesMaxParSemaine}"></label>
         <label>Games minimum au total<input type="number" id="min" min="0" value="${cfg.gamesMinTotal}"></label>
+        <label>Games min / semaine<input type="number" id="min-sem" min="0" value="${cfg.gamesMinParSemaine ?? 0}"></label>
+        <label>Games pour être classé<input type="number" id="min-class" min="0" value="${cfg.gamesMinClassement ?? 0}"></label>
         <label>Games au-delà du plafond<select id="hq"><option value="exclure" ${cfg.gamesHorsQuota === 'exclure' ? 'selected' : ''}>Exclues du winrate</option><option value="compter" ${cfg.gamesHorsQuota !== 'exclure' ? 'selected' : ''}>Comptées</option></select></label>
       </div>
 
@@ -171,6 +173,8 @@ async function panneau(info = '') {
       cfg.semaines = Number(q('#semaines').value);
       cfg.gamesMaxParSemaine = Number(q('#max').value);
       cfg.gamesMinTotal = Number(q('#min').value);
+      cfg.gamesMinParSemaine = Number(q('#min-sem').value);
+      cfg.gamesMinClassement = Number(q('#min-class').value);
       cfg.gamesHorsQuota = q('#hq').value;
     };
     main.querySelectorAll('[data-j]').forEach((el) => el.addEventListener('change', () => { cfg.joueurs[el.dataset.j][el.dataset.champ] = el.dataset.champ === 'riotId' ? el.value.trim().replace(/\s*#\s*/, '#') : el.value.trim(); }));

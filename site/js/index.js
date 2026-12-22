@@ -1,4 +1,5 @@
-import { demarrer, PHASES, boutonMaj, depuis, fmtDate, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { demarrer, PHASES, boutonMaj, depuis, fmtDate, avatar, rangHtml, roleHtml, barreWr, lienJoueur, lienDpm, topChampions, evolutionHtml, serieHtml, carton, getMoi, esc, fmtPct } from './app.js?v=__V__';
+import { courbeCommune } from './courbe.js?v=__V__';
 
 const d = await demarrer('classement');
 if (d) {
@@ -33,7 +34,7 @@ if (d) {
     carte = `<a class="ma-carte" href="${lienJoueur(moi.id)}">
         <span class="ma-carte-etiquette">Ma carte</span>
         <div class="ma-carte-haut"><div class="anneau-or">${avatar(moi)}</div>
-          <div><div class="ma-carte-nom">${esc(moi.nom)}</div><div class="ma-carte-pos"><strong>${moi.position}<sup>${suffixe}</sup></strong> / ${d.joueurs.length}</div></div>
+          <div><div class="ma-carte-nom">${esc(moi.nom)} ${serieHtml(moi)}</div><div class="ma-carte-pos">${moi.enPlacement ? `En placement · ${moi.games}/${c.gamesMinClassement} games` : `<strong>${moi.position}<sup>${suffixe}</sup></strong> / ${d.joueurs.length} ${evolutionHtml(moi)}`}</div></div>
           <div class="ma-carte-wr num">${fmtPct(moi.winrateAjuste)}<small>winrate</small></div></div>
         ${bas}</a>`;
   }
@@ -59,13 +60,13 @@ if (d) {
     const quota = c.phase === 'en-cours'
       ? `<td class="quota num ${j.restantSemaine === 0 ? 'plein' : ''}">${j.gamesSemaine}/${c.gamesMaxParSemaine}</td>` : '';
     const total = actif ? `<td class="num col-opt ${j.eligible ? '' : 'muted'}">${j.games}/${c.gamesMinTotal}</td>` : '';
-    return `<tr data-id="${esc(j.id)}" class="${j.id === moi?.id ? 'c-moi' : ''}">
-      <td class="pos">${j.position}</td>
-      <td><div class="joueur">${avatar(j)}<div><div class="nom">${esc(j.nom)}</div><div class="rid">${esc(j.riotId)}</div></div>${lienDpm(j.riotId)}</div></td>
+    return `<tr data-id="${esc(j.id)}" class="${j.id === moi?.id ? 'c-moi' : ''} ${j.enPlacement ? 'en-placement' : ''}">
+      <td class="pos">${j.enPlacement ? '–' : j.position}${evolutionHtml(j)}</td>
+      <td><div class="joueur">${avatar(j)}<div><div class="nom">${esc(j.nom)} ${serieHtml(j)}</div><div class="rid">${esc(j.riotId)}</div></div>${lienDpm(j.riotId)}</div></td>
       <td class="col-opt">${topChampions(j.champions)}</td>
       <td class="col-opt">${roleHtml(j.role)}</td>
       <td>${rangHtml(j.rang)}</td>
-      <td>${barreWr(j.winrateAjuste)}</td>
+      <td>${barreWr(j.winrateAjuste)}${j.enPlacement ? `<div class="placement">En placement · ${j.games}/${c.gamesMinClassement} games</div>` : ''}</td>
       <td class="wl num"><span class="v">${j.victoires}V</span> · <span class="d">${j.defaites}D</span></td>
       ${quota}${total}<td class="statut">${statut}</td></tr>`;
   }).join('');
@@ -78,8 +79,10 @@ if (d) {
       <tbody>${lignes || '<tr><td colspan="9" class="vide">Aucun joueur inscrit pour le moment.</td></tr>'}</tbody>
     </table></div>
     <p class="muted" style="font-size:.8rem;margin-top:10px">${actif
-      ? `Winrate calculé uniquement sur les parties Solo/Duo du challenge${c.gamesHorsQuota === 'exclure' ? ', hors parties au-delà du plafond hebdomadaire' : ''}. <span class="carton"></span> = sanction (points retirés au winrate) · 🚩 = games au-delà du plafond.`
-      : 'Winrate de la saison Solo/Duo en cours. Le vrai classement démarrera avec le challenge.'}</p>`;
+      ? `Winrate calculé uniquement sur les parties Solo/Duo du challenge${c.gamesHorsQuota === 'exclure' ? ', hors parties au-delà du plafond hebdomadaire' : ''}. <span class="carton"></span> = sanction (points retirés au winrate) · 🚩 = plafond dépassé ou minimum hebdomadaire non atteint.`
+      : 'Winrate de la saison Solo/Duo en cours. Le vrai classement démarrera avec le challenge.'} ▲▼ = places gagnées ou perdues depuis hier · 🔥 / 🧊 = au moins 3 victoires / défaites d'affilée.</p>
+    <section id="courbe"></section>`;
+  courbeCommune(document.getElementById('courbe'), d, moi?.id);
 
   main.querySelectorAll('tbody tr[data-id]').forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.href = lienJoueur(tr.dataset.id); }));
 }

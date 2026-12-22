@@ -16,7 +16,7 @@ if (d) {
     history.replaceState(null, '', `?a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}`);
     // [libellé, valeur A, valeur B, affichage, plus grand = mieux ?]
     const lignes = [
-      ['Position', a.position, b.position, (v) => `${v}<sup>${v === 1 ? 'er' : 'e'}</sup>`, false],
+      ['Position', a.position, b.position, (v, j) => j.enPlacement ? 'En placement' : `${v}<sup>${v === 1 ? 'er' : 'e'}</sup>`, false],
       ['Winrate', a.winrateAjuste, b.winrateAjuste, fmtPct, true],
       ['Rang', a.scoreRang, b.scoreRang, (v, j) => rangTxt(j.rang), true],
       ['Victoires', a.victoires, b.victoires, String, true],

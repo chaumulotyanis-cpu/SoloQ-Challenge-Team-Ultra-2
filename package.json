@@ -5,6 +5,7 @@
   "scripts": {
     "maj": "node scripts/update.mjs",
     "demo": "node scripts/demo.mjs",
+    "test": "node --test test/*.test.mjs",
     "serve": "npx --yes serve site"
   }
 }

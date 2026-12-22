@@ -22,6 +22,18 @@ La clé API n'est jamais dans le site : elle reste dans les secrets GitHub et n'
 4. Remplir `config.json` (joueurs, dates…) et pousser. Le site se met à jour tout seul.
    On peut aussi lancer une mise à jour à la main dans l'onglet **Actions → Run workflow**.
 
+## Mises à jour toutes les 30 min pendant le challenge
+
+GitHub saute beaucoup de tâches planifiées. De la veille du début à la fin du challenge, `minuterie.yml` relance donc
+la mise à jour toutes les 30 min. Réglage à faire une fois : **Settings → Environments → New environment** nommé
+`minuterie`, cocher **Wait timer**, mettre `30` et enregistrer. Sans lui, seules les tâches planifiées tournent.
+
+## Récap Discord
+
+Dans Discord : **Modifier le salon → Intégrations → Webhooks → Nouveau webhook → Copier l'URL**. Puis la coller dans
+un secret GitHub nommé `DISCORD_WEBHOOK`. Pour tester : **Actions → Run workflow → Envoyer un message de test**.
+Le récap part tout seul environ 1 h après la fin de chaque semaine du challenge.
+
 ## `config.json`
 
 | Champ | Rôle |
@@ -30,6 +42,8 @@ La clé API n'est jamais dans le site : elle reste dans les secrets GitHub et n'
 | `debut` | Date de début, ex. `"2027-01-08T00:00:00+01:00"`. `null` = pré-saison (classement au winrate de la saison). |
 | `semaines` | Durée du challenge (4). |
 | `gamesMaxParSemaine` | Plafond de games par semaine. Les semaines comptent à partir de `debut`. |
+| `gamesMinParSemaine` | Minimum de games par semaine ; en dessous, un 🚩 est affiché une fois la semaine finie. |
+| `gamesMinClassement` | Games nécessaires pour être classé (avant : « En placement »). |
 | `gamesMinTotal` | Nombre de games minimum pour pouvoir gagner. |
 | `duoInterditPremieresGames` | Nombre de parties de placement sans duo (5). |
 | `gamesHorsQuota` | `"exclure"` : les games au-delà du plafond ne comptent pas dans le winrate. `"compter"` : elles comptent quand même. |
@@ -41,6 +55,7 @@ La clé API n'est jamais dans le site : elle reste dans les secrets GitHub et n'
 
 ```bash
 node scripts/demo.mjs                        # données fictives pour tester l'affichage
+npm test                                     # tests des calculs
 RIOT_API_KEY=RGAPI-xxx node scripts/update.mjs  # vraies données
 python3 -m http.server -d site 8080          # puis ouvrir http://localhost:8080
 ```
@@ -49,4 +64,4 @@ python3 -m http.server -d site 8080          # puis ouvrir http://localhost:8080
 
 - L'API Riot n'indique pas si une partie a été jouée en duo : le site signale seulement quand deux
   participants étaient **dans la même équipe** pendant les placements, à vérifier à la main.
-- GitHub peut retarder les tâches planifiées de quelques minutes.
+- GitHub peut retarder les tâches planifiées de plusieurs heures (voir la minuterie ci-dessus).

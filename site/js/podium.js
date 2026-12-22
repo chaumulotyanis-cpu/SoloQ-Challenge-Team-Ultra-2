@@ -5,7 +5,7 @@ if (d) {
   const c = d.challenge;
   const main = document.querySelector('main');
   const moi = getMoi();
-  const classes = d.joueurs.filter((j) => j.games > 0);
+  const classes = d.joueurs.filter((j) => j.games > 0 && !j.enPlacement);
   const top = classes.slice(0, 3);
   const suite = d.joueurs.filter((j) => !top.includes(j));
 
@@ -37,7 +37,7 @@ if (d) {
 
   const lignesSuite = suite.map((j) => `
     <a class="suite-ligne ${j.id === moi ? 'est-moi' : ''}" href="${lienJoueur(j.id)}">
-      <span class="pos">${j.position}</span>${avatar(j)}
+      <span class="pos">${j.enPlacement ? '–' : j.position}</span>${avatar(j)}
       <span class="suite-nom"><strong>${esc(j.nom)}</strong><span class="muted">${roleFr(j.role)}</span></span>
       ${barreWr(j.winrateAjuste)}
       <span class="wl num cache-mobile"><span class="v">${j.victoires}V</span> · <span class="d">${j.defaites}D</span></span>
@@ -50,7 +50,7 @@ if (d) {
         ${top.length ? '<div class="faisceaux" aria-hidden="true"><span class="f2"></span><span class="f1"></span><span class="f3"></span></div>' : ''}
         <header class="scene-tete"><h1>Podium</h1><p>${sousTitre}</p></header>
         ${top.length ? `<div class="estrade">${place(top[1], 2)}${place(top[0], 1)}${place(top[2], 3)}</div>`
-          : '<div class="vide">Pas encore de podium : aucune partie jouée pour le moment.</div>'}
+          : `<div class="vide">Pas encore de podium : ${c.gamesMinClassement > 1 ? `il faut au moins ${c.gamesMinClassement} games pour être classé.` : 'aucune partie jouée pour le moment.'}</div>`}
       </section>
       <button class="bouton rejouer" type="button">↻ Rejouer l'animation</button>
       ${suite.length ? `<h2>Suite du classement</h2><div class="suite">${lignesSuite}</div>` : ''}`;

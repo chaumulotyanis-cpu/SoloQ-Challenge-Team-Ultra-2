@@ -4,8 +4,17 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/30 * * * *'   # toutes les 30 minutes (GitHub peut avoir du retard)
+    - cron: '7,37 * * * *'   # filet de sécurité : GitHub en saute beaucoup, voir minuterie.yml
   workflow_dispatch:
+    inputs:
+      tester_discord:
+        description: Envoyer un message de test sur Discord
+        type: boolean
+        default: false
+      tester_minuterie:
+        description: Tester la minuterie (relance une mise à jour 30 min plus tard)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,6 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+    outputs:
+      rapproche: ${{ steps.stats.outputs.rapproche }}
     steps:
       - uses: actions/checkout@v5
 
@@ -29,7 +40,11 @@ jobs:
           node-version: 22
 
       - name: Récupérer les stats Riot
+        id: stats
         if: env.RIOT_API_KEY != ''
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          TESTER_DISCORD: ${{ inputs.tester_discord }}
         run: node scripts/update.mjs
 
       - name: Sauvegarder les nouvelles données
@@ -37,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cache.json
+          git add data/
           if git diff --cached --quiet; then
             echo "Aucune nouvelle partie."
           else
@@ -63,3 +78,22 @@ jobs:
     steps:
       - id: deploiement
         uses: actions/deploy-pages@v4
+
+  # Pendant le challenge, programme la mise à jour suivante (voir minuterie.yml)
+  suite:
+    needs: maj
+    if: needs.maj.outputs.rapproche == 'true' || inputs.tester_minuterie
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Lancer la minuterie si aucune ne tourne déjà
+        run: |
+          for etat in waiting queued pending in_progress; do
+            n=$(gh api "repos/$GH_REPO/actions/workflows/minuterie.yml/runs?status=$etat&per_page=1" -q .total_count)
+            if [ "$n" -gt 0 ]; then echo "Minuterie déjà en cours ($etat)."; exit 0; fi
+          done
+          gh workflow run minuterie.yml --ref main

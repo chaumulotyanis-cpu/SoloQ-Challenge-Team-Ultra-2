@@ -81,6 +81,20 @@ document.addEventListener('mouseout', cacherBulle);
 document.addEventListener('focusout', cacherBulle);
 document.addEventListener('scroll', () => bulle && (bulle.hidden = true), true);
 
+// Flèche ▲▼ : places gagnées ou perdues depuis la veille
+export function evolutionHtml(j) {
+  if (!j.evolution) return '';
+  const n = Math.abs(j.evolution), haut = j.evolution > 0;
+  const texte = `${n} place${n > 1 ? 's' : ''} ${haut ? 'gagnée' : 'perdue'}${n > 1 ? 's' : ''} depuis hier`;
+  return `<span class="evo ${haut ? 'haut' : 'bas'}" title="${texte}" aria-label="${texte}">${haut ? '▲' : '▼'}${n}</span>`;
+}
+// 🔥 à partir de 3 victoires d'affilée, 🧊 à partir de 3 défaites
+export function serieHtml(j) {
+  const n = Math.abs(j.serie || 0);
+  if (n < 3) return '';
+  const texte = `${n} ${j.serie > 0 ? 'victoires' : 'défaites'} d'affilée`;
+  return `<span class="serie ${j.serie > 0 ? 'feu' : 'glace'}" title="${texte}" aria-label="${texte}">${j.serie > 0 ? '🔥' : '🧊'}${n}</span>`;
+}
 export const lienJoueur = (id) => `joueur.html?id=${encodeURIComponent(id)}`;
 
 // ---------- Profil "connecté" (mémorisé dans le navigateur)

@@ -1,0 +1,33 @@
+name: Minuterie (30 min)
+
+# Attend 30 min puis relance la mise à jour des stats, qui relance la minuterie, etc.
+# L'attente vient du « Wait timer » de l'environnement « minuterie »
+# (Settings → Environments → minuterie → Wait timer : 30) : aucune machine ne tourne pendant ce temps.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: minuterie
+  cancel-in-progress: false
+
+jobs:
+  relance:
+    runs-on: ubuntu-latest
+    environment: minuterie
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Relancer la mise à jour
+        run: |
+          debut=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" -q .created_at)
+          ecoule=$(( $(date +%s) - $(date -d "$debut" +%s) ))
+          # Garde-fou : sans le réglage « Wait timer », on s'arrête au lieu de boucler sans fin
+          if [ "$ecoule" -lt 600 ]; then
+            echo "::warning::Wait timer absent sur l'environnement « minuterie » : pas de relance automatique."
+            exit 0
+          fi
+          gh workflow run maj-et-deploiement.yml --ref main

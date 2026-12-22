@@ -392,3 +392,39 @@ input:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
   .ma-carte { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .rejouer { display: none; } }
+
+/* ---------- Évolution, séries, placement ---------- */
+.evo { display: block; font: 700 .68rem/1.2 Inter, sans-serif; letter-spacing: 0; white-space: nowrap; }
+.evo.haut { color: #3ecf8e; } .evo.bas { color: #ff5a6e; }
+.ma-carte-pos .evo { display: inline; font-size: .8rem; }
+.profil-tete .position .evo { font-size: .9rem; margin-top: 4px; }
+.serie { font: 700 .75rem/1 Inter, sans-serif; letter-spacing: 0; white-space: nowrap; margin-left: 2px; }
+.serie.feu { color: #ffb45c; } .serie.glace { color: #8fd3ff; }
+.titre-joueur .serie { font-size: 1.1rem; margin-left: 12px; }
+.placement { font-size: .72rem; color: var(--alerte); margin-top: 2px; }
+tr.en-placement .barre-wr { opacity: .45; }
+
+/* ---------- Courbe commune ---------- */
+.courbe-carte { position: relative; }
+.courbe-legende { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.courbe-legende button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: .78rem; color: var(--texte); background: none; border: 1px solid var(--bord); border-radius: 99px; padding: 4px 11px; cursor: pointer; }
+.courbe-legende i { width: 14px; height: 2px; background: #64768c; }
+.courbe-legende .cest-moi i { background: var(--bleu); }
+.courbe-legende .actif { border-color: var(--or); color: var(--or-clair); }
+.courbe-legende .actif i { background: #f4d27a; }
+.courbe-legende button:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.courbe-plot { touch-action: pan-y; }
+.courbe-plot svg { display: block; max-width: 100%; }
+.courbe-plot text { fill: var(--texte-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.courbe-plot .grille { stroke: var(--bord); } .courbe-plot .moitie { stroke: var(--or-fonce); }
+.courbe-plot .curseur { stroke: var(--texte-2); stroke-width: 1; }
+.serie-j path { fill: none; stroke: #64768c; stroke-width: 2; stroke-linejoin: round; }
+.serie-j .lien { stroke-width: 1; opacity: .6; }
+.serie-j circle { fill: #64768c; stroke: var(--carte); stroke-width: 2; }
+.serie-j.cest-moi path { stroke: var(--bleu); } .serie-j.cest-moi circle { fill: var(--bleu); }
+.serie-j.actif path { stroke: #f4d27a; stroke-width: 3; } .serie-j.actif .lien { stroke-width: 1; } .serie-j.actif circle { fill: #f4d27a; }
+.courbe-plot .serie-j.cest-moi text, .courbe-plot .serie-j.actif text { fill: var(--or-clair); font-weight: 700; }
+.courbe-bulle { position: absolute; z-index: 5; pointer-events: none; padding: 8px 12px; font-size: .78rem; line-height: 1.55; white-space: nowrap; background: var(--fond); border: 1px solid var(--or-fonce); border-radius: var(--rayon); box-shadow: 0 6px 20px #000a; }
+.courbe-bulle .actif { color: #f4d27a; }
+.courbe-carte details { margin-top: 12px; font-size: .85rem; } .courbe-carte summary { cursor: pointer; color: var(--or); margin-bottom: 8px; }
+.courbe-table tbody tr { cursor: default; }

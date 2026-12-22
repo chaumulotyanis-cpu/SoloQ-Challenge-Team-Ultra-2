@@ -1,6 +1,6 @@
 // Génère des données FICTIVES pour prévisualiser le site sans clé API.
-// Usage : node scripts/demo.mjs
-import { writeFile, mkdir } from 'node:fs/promises';
+// Usage : node scripts/demo.mjs [fichier de sortie]
+import { writeFile } from 'node:fs/promises';
 import { construireStats } from './stats.mjs';
 
 let graine = 42;
@@ -11,7 +11,7 @@ const entre = (a, b) => Math.floor(a + alea() * (b - a + 1));
 const now = Date.now();
 const cfg = {
   nom: 'SoloQ Challenge Team Ultra 2', debut: new Date(now - 16 * 864e5).toISOString(), semaines: 4,
-  gamesMaxParSemaine: 15, gamesMinTotal: 60, duoInterditPremieresGames: 5, gamesHorsQuota: 'exclure', preSaisonGames: 20,
+  gamesMaxParSemaine: 15, gamesMinParSemaine: 8, gamesMinTotal: 40, gamesMinClassement: 5, duoInterditPremieresGames: 5, gamesHorsQuota: 'exclure', preSaisonGames: 20,
   sanctions: [{ joueur: 'j4', raison: 'Relance après le plafond hebdomadaire', malusWinrate: 3, date: new Date(now - 5 * 864e5).toISOString() }],
 };
 const roles = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
@@ -46,6 +46,6 @@ for (const j of joueurs) {
   }
 }
 const stats = construireStats({ cfg, joueurs, now, version: '14.23.1', demo: true });
-await mkdir(new URL('../site/data/', import.meta.url), { recursive: true });
-await writeFile(new URL('../site/data/stats.json', import.meta.url), JSON.stringify(stats));
-console.log('Données de démonstration générées dans site/data/stats.json');
+const sortie = process.argv[2] || new URL('../site/data/stats.json', import.meta.url);
+await writeFile(sortie, JSON.stringify(stats));
+console.log(`Données de démonstration générées dans ${sortie}`);

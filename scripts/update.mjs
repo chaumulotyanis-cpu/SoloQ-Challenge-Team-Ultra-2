@@ -2,8 +2,9 @@
 // met à jour le cache (data/cache.json) et génère site/data/stats.json.
 // Usage : RIOT_API_KEY=RGAPI-xxx node scripts/update.mjs
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { construireStats, phaseChallenge } from './stats.mjs';
+import { semaineARecapituler, recapSemaine, recapTest, envoyerDiscord } from './discord.mjs';
 
 const racine = new URL('../', import.meta.url);
 const lireJson = async (chemin, defaut) => {
@@ -124,3 +125,28 @@ await mkdir(new URL('data/', racine), { recursive: true });
 await writeFile(new URL('data/cache.json', racine), JSON.stringify(cache));
 await writeFile(new URL('site/data/stats.json', racine), JSON.stringify(stats));
 console.log(`📊 stats.json généré (${phase}).`);
+
+// --- Récap Discord : une fois par semaine terminée. Un échec n'empêche jamais la mise à jour du site.
+const webhook = process.env.DISCORD_WEBHOOK;
+if (webhook) {
+  const [proprio, depot] = (process.env.GITHUB_REPOSITORY || '').split('/');
+  const lien = proprio && depot ? `https://${proprio}.github.io/${depot}/` : undefined;
+  try {
+    if (process.env.TESTER_DISCORD === 'true') {
+      await envoyerDiscord(webhook, recapTest({ cfg, joueurs, now, lien }));
+      console.log('💬 Message de test envoyé sur Discord.');
+    }
+    const etat = await lireJson('data/etat.json', {});
+    const n = semaineARecapituler({ cfg, now, etat });
+    if (n) {
+      await envoyerDiscord(webhook, recapSemaine({ cfg, joueurs, semaine: n, lien }));
+      await writeFile(new URL('data/etat.json', racine), JSON.stringify({ recap: { debut: cfg.debut, semaine: n } }) + '\n');
+      console.log(`💬 Récap de la semaine ${n} envoyé sur Discord.`);
+    }
+  } catch (e) { console.error(`⚠️  Discord : ${e.message}`); }
+} else if (process.env.TESTER_DISCORD === 'true') console.error('⚠️  Discord : secret DISCORD_WEBHOOK manquant.');
+
+// --- Indique au workflow s'il faut des mises à jour rapprochées (de la veille du début à 2 h après la fin)
+const H = 3600 * 1000;
+const rapproche = Boolean(debut) && now > debut - 24 * H && now < fin + 2 * H;
+if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `rapproche=${rapproche}\n`);
